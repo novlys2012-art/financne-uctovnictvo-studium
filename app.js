@@ -317,8 +317,8 @@
 
   function renderTrainerHTML(ex, showCaseCol) {
     var rowsHtml = ex.rows.map(function (r, idx) {
-      var docLabel = showCaseCol && r.caseNo !== undefined
-        ? '<span class="mono">' + esc(r.caseNo) + '.</span> ' + esc(r.doc)
+      var docLabel = showCaseCol && r.caseNo
+        ? '<span class="mono">' + esc(r.caseNo) + '</span> ' + esc(r.doc)
         : esc(r.doc);
       var noAmountNeeded = r.amount === '' || r.amount === null || r.amount === '—' || r.amount === '-';
       var amountCell = noAmountNeeded
@@ -748,9 +748,9 @@
           '<div class="table-wrap" style="margin-bottom:0;"><table>' +
             '<thead><tr><th>Strana Aktív (netto)</th><th class="text-right">Suma</th><th>Strana Pasív</th><th class="text-right">Suma</th></tr></thead>' +
             '<tbody>' +
-              '<tr><td>Aktíva brutto (bez straty)</td><td class="mono text-right">' + fmtEur(nb.assetsGross) + '</td><td>Vlastné imanie po strate (411, 421 − strata 8 854 €)</td><td class="mono text-right">' + fmtEur(nb.equityAfterLoss) + '</td></tr>' +
-              '<tr><td>− Oprávky k stavbám a strojom (082)</td><td class="mono text-right">−' + fmtEur(nb.opravky082) + '</td><td>Záväzky (321, 331, 336, 342, 343, 474)</td><td class="mono text-right">' + fmtEur(nb.liabilities321_474) + '</td></tr>' +
-              '<tr><td>− Opravná položka k pohľadávkam (391)</td><td class="mono text-right">−' + fmtEur(nb.op391) + '</td><td>Výnosy budúcich období (384 – dotácie na stroje)</td><td class="mono text-right">' + fmtEur(nb.accruals384) + '</td></tr>' +
+              '<tr><td>Aktíva brutto (bez straty)</td><td class="mono text-right">' + fmtEur(nb.assetsGross) + '</td><td>Vlastné imanie po strate (411, 417 − strata 8 854 €)</td><td class="mono text-right">' + fmtEur(nb.equityAfterLoss) + '</td></tr>' +
+              '<tr><td>− Oprávky k samostatným hnuteľným veciam (082)</td><td class="mono text-right">−' + fmtEur(nb.opravky082) + '</td><td>Záväzky (321, 474)</td><td class="mono text-right">' + fmtEur(nb.liabilities321_474) + '</td></tr>' +
+              '<tr><td>− Opravná položka k pohľadávkam (391)</td><td class="mono text-right">−' + fmtEur(nb.op391) + '</td><td>Výnosy budúcich období (384 – dotácia na traktor)</td><td class="mono text-right">' + fmtEur(nb.accruals384) + '</td></tr>' +
               '<tr class="row-total"><td>Súčet Aktíva NETTO</td><td class="mono text-right">' + fmtEur(nb.assetsNet) + '</td><td>Súčet Pasíva</td><td class="mono text-right">' + fmtEur(nb.liabilitiesNet) + '</td></tr>' +
             '</tbody>' +
           '</table></div>' +
@@ -1161,7 +1161,7 @@
       if (sum701Md !== 150000 || sum701D !== 150000) errors.push('701 mismatch: ' + sum701Md + ' / ' + sum701D);
 
       var cases = {};
-      af.journalEntries.forEach(function (j) { cases[j.caseNo] = true; });
+      af.journalEntries.forEach(function (j) { if (j.caseNo) cases[j.caseNo] = true; });
       if (Object.keys(cases).length !== 22) errors.push('AGROFARMA case count is not 22: ' + Object.keys(cases).length);
 
       var isExp = af.incomeStatement710.expenses.reduce(function (s, x) { return s + x.amount; }, 0);
