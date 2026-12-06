@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finančné účtovníctvo – Príprava na skúšku (2026)</title>
+  <meta name="description" content="Interaktívna študijná príručka pre slovenské finančné podvojné účtovníctvo: teória, predkontácie, príklady, kvízy, kartičky a príklad AGROFARMA.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="mobile-topbar">
+    <button id="menu-toggle" class="icon-btn" type="button" aria-label="Otvoriť alebo zavrieť menu" aria-expanded="false">☰</button>
+    <span class="mobile-brand">Finančné účtovníctvo</span>
+    <button id="theme-toggle-mobile" class="icon-btn" type="button" aria-label="Prepnúť farebný režim">◐</button>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Hlavná navigácia">
+      <div class="sidebar-header">
+        <div>
+          <div class="brand-kicker">Podvojné účtovníctvo SK</div>
+          <h1 class="brand-title">Skúškový trenažér</h1>
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Prepnúť svetlý / tmavý režim" aria-label="Prepnúť svetlý alebo tmavý režim">◐</button>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-row">
+          <span>Celkový postup</span>
+          <strong id="sidebar-progress-text">0 / 9</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="sidebar-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <a href="#dashboard" class="nav-link" data-route="dashboard">
+          <span class="nav-num">★</span>
+          <span class="nav-label">Prehľad učiva</span>
+        </a>
+
+        <div class="nav-group-title">Tematické moduly</div>
+        <div id="nav-modules"></div>
+
+        <div class="nav-group-title">Opakovanie a nástroje</div>
+        <a href="#exam" class="nav-link" data-route="exam">
+          <span class="nav-num">T</span>
+          <span class="nav-label">Súhrnný skúškový test</span>
+          <span id="badge-exam" class="nav-badge hidden"></span>
+        </a>
+        <a href="#flashcards" class="nav-link" data-route="flashcards">
+          <span class="nav-num">K</span>
+          <span class="nav-label">Kartičky (Flashcards)</span>
+        </a>
+        <a href="#accounts" class="nav-link" data-route="accounts">
+          <span class="nav-num">Ú</span>
+          <span class="nav-label">Účtový rozvrh (Tahák)</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="reset-progress-btn" class="btn btn-ghost btn-sm" type="button">Resetovať progres</button>
+      </div>
+    </aside>
+
+    <main id="app-content" class="main-content" tabindex="-1">
+      <noscript>
+        <div class="callout callout-danger">Pre spustenie interaktívnych cvičení, kvízov a kartičiek je potrebný zapnutý JavaScript.</div>
+      </noscript>
+    </main>
+  </div>
+
+  <script src="data/accounts.js"></script>
+  <script src="data/modules-1-4.js"></script>
+  <script src="data/modules-5-8.js"></script>
+  <script src="data/agrofarma.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script src="data/flashcards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
