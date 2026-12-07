@@ -11,6 +11,7 @@ $requiredFiles = @(
   'data\modules-5-8.js',
   'data\agrofarma.js',
   'data\quizzes.js',
+  'data\student-quizzes.js',
   'data\flashcards.js'
 )
 
@@ -37,6 +38,7 @@ $expectedScripts = @(
   'data/modules-5-8.js',
   'data/agrofarma.js',
   'data/quizzes.js',
+  'data/student-quizzes.js',
   'data/flashcards.js',
   'app.js'
 )
@@ -50,7 +52,7 @@ if ($indexHtml -match 'type\s*=\s*["'']module["'']') {
 }
 
 Write-Host "3. Kontrola vyvazenia zatvoriek v JS suboroch..."
-$jsFiles = @('app.js', 'data\accounts.js', 'data\modules-1-4.js', 'data\modules-5-8.js', 'data\agrofarma.js', 'data\quizzes.js', 'data\flashcards.js')
+$jsFiles = @('app.js', 'data\accounts.js', 'data\modules-1-4.js', 'data\modules-5-8.js', 'data\agrofarma.js', 'data\quizzes.js', 'data\student-quizzes.js', 'data\flashcards.js')
 foreach ($jf in $jsFiles) {
   $code = [System.IO.File]::ReadAllText((Join-Path $root $jf), [System.Text.Encoding]::UTF8)
   $parens = 0; $braces = 0; $brackets = 0
@@ -110,4 +112,4 @@ foreach ($jf in $jsFiles) {
   }
 }
 
-Write-Host "Staticka validacia OK! Vsetkych 10 suborov preslo kontrolou."
+Write-Host "Staticka validacia OK! Vsetkych $($requiredFiles.Count) suborov preslo kontrolou."
