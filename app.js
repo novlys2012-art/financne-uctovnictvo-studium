@@ -502,12 +502,30 @@
   }
 
   // ---------- Shared Quiz Engine ----------
+  function prepareQuizOptions(q) {
+    var entries = q.options.map(function (opt, oIdx) {
+      return { text: opt, isCorrect: oIdx === q.correct };
+    });
+    if (!q.author) {
+      entries = shuffleArray(entries);
+    }
+    var correctIdx = 0;
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].isCorrect) {
+        correctIdx = i;
+        break;
+      }
+    }
+    return { options: entries, correct: correctIdx };
+  }
+
   function renderQuizSection(questions, opts) {
     if (!questions.length) {
       return '<div class="callout callout-info">Pre túto časť zatiaľ nie sú k dispozícii žiadne otázky.</div>';
     }
     var typeNames = { teoria: 'Teória', predkontacia: 'Predkontácia', vypocet: 'Výpočet' };
     var cards = questions.map(function (q, idx) {
+      var prep = prepareQuizOptions(q);
       var metaLeft = q.author
         ? ('Otázka ' + (idx + 1) + ' / ' + questions.length + ' · ' + esc(q.author))
         : ('Otázka ' + (idx + 1) + ' / ' + questions.length + ' · Modul ' + q.moduleId);
@@ -520,15 +538,15 @@
         ? '<div style="margin-top:0.35rem;color:var(--warn);"><strong>Poznámka:</strong> ' + esc(q.note) + '</div>'
         : '';
       return (
-        '<div class="quiz-card" data-q-id="' + esc(q.id) + '" data-correct="' + q.correct + '" data-module-id="' + esc(q.moduleId || q.topic || '') + '">' +
+        '<div class="quiz-card" data-q-id="' + esc(q.id) + '" data-correct="' + prep.correct + '" data-module-id="' + esc(q.moduleId || q.topic || '') + '">' +
           '<div class="quiz-meta">' +
             '<span>' + metaLeft + '</span>' +
             '<span class="pill">' + esc(pillText) + '</span>' +
           '</div>' +
           '<div class="quiz-question">' + esc(q.question) + '</div>' +
           '<div class="quiz-options">' +
-            q.options.map(function (opt, oIdx) {
-              return '<button type="button" class="quiz-opt" data-opt-idx="' + oIdx + '">' + String.fromCharCode(65 + oIdx) + ') ' + esc(opt) + '</button>';
+            prep.options.map(function (opt, oIdx) {
+              return '<button type="button" class="quiz-opt" data-opt-idx="' + oIdx + '">' + String.fromCharCode(65 + oIdx) + ') ' + esc(opt.text) + '</button>';
             }).join('') +
           '</div>' +
           '<div class="quiz-explain hidden"><strong>' + expTitle + '</strong> ' + expBody + noteHtml + '</div>' +
@@ -1315,12 +1333,22 @@
     }
 
     var qByMod = {};
+    var distinctCorrectIdx = {};
     quizzes.forEach(function (q) {
       qByMod[q.moduleId] = (qByMod[q.moduleId] || 0) + 1;
       if (!Array.isArray(q.options) || q.correct < 0 || q.correct >= q.options.length) {
         errors.push('Invalid quiz question ' + q.id);
+      } else {
+        var prep = prepareQuizOptions(q);
+        if (!prep.options[prep.correct] || prep.options[prep.correct].text !== q.options[q.correct]) {
+          errors.push('Option shuffle mismatch on ' + q.id);
+        }
+        distinctCorrectIdx[prep.correct] = true;
       }
     });
+    if (quizzes.length >= 10 && Object.keys(distinctCorrectIdx).length < 3) {
+      errors.push('Quiz options did not vary across positions');
+    }
     for (var m = 1; m <= 9; m++) {
       if ((qByMod[m] || 0) < 8) errors.push('Module ' + m + ' has fewer than 8 quiz questions');
     }
