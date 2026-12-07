@@ -14,6 +14,9 @@ Statická interaktívna webová študijná príručka pre slovenské finančné 
 8. **Účtovná uzávierka a závierka** (inventarizácia A/B, KR, nulovanie 111/131, nevyfakturované dodávky, splatná a odložená daň, formálne kontroly)
 9. **Komplexný príklad: AGROFARMA, s. r. o. (2026)** (701, 22 prípadov denníka, 710, 702 a súvaha v netto ocenení)
 
+### Doplnkové precvičovanie
+- **Študentské otázky (`#student-quiz`)**: 228 unikátnych študentských otázok zo 4 zdieľaných bánk (Opravné položky, Rezervy/dotácie/ČR, Cenné papiere a podiely, Finančný prenájom a platobné prostriedky) s filtrovaním podľa okruhu, vyhľadávaním podľa autora/textu a režimom postupného alebo náhodného precvičovania.
+
 ## Spustenie lokálne
 
 - Otvorte súbor `index.html` priamo v prehliadači (`file://`), nie je potrebný žiaden build ani backend server.
