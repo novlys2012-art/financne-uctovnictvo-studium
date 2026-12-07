@@ -24,10 +24,19 @@
     'A/P': 'Aktívny / Pasívny'
   };
 
+  var STUDENT_TOPIC_LABELS = {
+    vseobecne: 'Všeobecné (DUÚP)',
+    op: 'Opravné položky',
+    rezervy: 'Rezervy, dotácie a ČR',
+    cp: 'Cenné papiere a podiely',
+    prenajom: 'Finančný prenájom a platby'
+  };
+
   var DEFAULT_STATE = {
     completedModules: [],
     quizBestScores: {},
     examBestScore: null,
+    studentQuizBest: null,
     knownCards: [],
     theme: 'light'
   };
@@ -37,6 +46,7 @@
   var flashState = { moduleId: 'all', category: 'all', onlyUnknown: false, index: 0, flipped: false };
   var accountFilter = { query: '', classNum: 'all', moduleId: 'all' };
   var examState = { count: 25, moduleFilter: 'all', questions: [] };
+  var studentQuizState = { topic: 'all', mode: 'all-seq', query: '', questions: [] };
 
   // ---------- Persistence & Utilities ----------
   function loadState() {
@@ -48,6 +58,7 @@
         completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
         quizBestScores: parsed.quizBestScores && typeof parsed.quizBestScores === 'object' ? parsed.quizBestScores : {},
         examBestScore: parsed.examBestScore || null,
+        studentQuizBest: parsed.studentQuizBest || null,
         knownCards: Array.isArray(parsed.knownCards) ? parsed.knownCards : [],
         theme: parsed.theme === 'dark' ? 'dark' : 'light'
       };
@@ -181,6 +192,16 @@
       examBadge.classList.remove('hidden');
     } else {
       examBadge.classList.add('hidden');
+    }
+
+    var sqBadge = document.getElementById('badge-student-quiz');
+    if (sqBadge) {
+      if (state.studentQuizBest) {
+        sqBadge.textContent = state.studentQuizBest.best + '/' + state.studentQuizBest.total;
+        sqBadge.classList.remove('hidden');
+      } else {
+        sqBadge.classList.add('hidden');
+      }
     }
   }
 
@@ -487,11 +508,22 @@
     }
     var typeNames = { teoria: 'Teória', predkontacia: 'Predkontácia', vypocet: 'Výpočet' };
     var cards = questions.map(function (q, idx) {
+      var metaLeft = q.author
+        ? ('Otázka ' + (idx + 1) + ' / ' + questions.length + ' · ' + esc(q.author))
+        : ('Otázka ' + (idx + 1) + ' / ' + questions.length + ' · Modul ' + q.moduleId);
+      var pillText = q.author
+        ? (STUDENT_TOPIC_LABELS[q.topic] || q.topic)
+        : (typeNames[q.type] || q.type);
+      var expTitle = q.author ? 'Zdôvodnenie:' : 'Vysvetlenie:';
+      var expBody = q.explanation ? esc(q.explanation) : 'Bez zdôvodnenia v zdrojovom CSV.';
+      var noteHtml = q.note
+        ? '<div style="margin-top:0.35rem;color:var(--warn);"><strong>Poznámka:</strong> ' + esc(q.note) + '</div>'
+        : '';
       return (
-        '<div class="quiz-card" data-q-id="' + esc(q.id) + '" data-correct="' + q.correct + '" data-module-id="' + q.moduleId + '">' +
+        '<div class="quiz-card" data-q-id="' + esc(q.id) + '" data-correct="' + q.correct + '" data-module-id="' + esc(q.moduleId || q.topic || '') + '">' +
           '<div class="quiz-meta">' +
-            '<span>Otázka ' + (idx + 1) + ' / ' + questions.length + ' · Modul ' + q.moduleId + '</span>' +
-            '<span class="pill">' + esc(typeNames[q.type] || q.type) + '</span>' +
+            '<span>' + metaLeft + '</span>' +
+            '<span class="pill">' + esc(pillText) + '</span>' +
           '</div>' +
           '<div class="quiz-question">' + esc(q.question) + '</div>' +
           '<div class="quiz-options">' +
@@ -499,7 +531,7 @@
               return '<button type="button" class="quiz-opt" data-opt-idx="' + oIdx + '">' + String.fromCharCode(65 + oIdx) + ') ' + esc(opt) + '</button>';
             }).join('') +
           '</div>' +
-          '<div class="quiz-explain hidden"><strong>Vysvetlenie:</strong> ' + esc(q.explanation) + '</div>' +
+          '<div class="quiz-explain hidden"><strong>' + expTitle + '</strong> ' + expBody + noteHtml + '</div>' +
         '</div>'
       );
     }).join('');
@@ -603,6 +635,7 @@
         '</div>' +
         '<div class="exercise-actions">' +
           '<a href="#exam" class="btn btn-primary">Súhrnný skúškový test</a>' +
+          '<a href="#student-quiz" class="btn">Študentské otázky (' + (DATA.studentQuizzes || []).length + ')</a>' +
           '<a href="#accounts" class="btn">Účtový rozvrh</a>' +
         '</div>' +
       '</div>' +
@@ -823,17 +856,22 @@
     }
   }
 
-  // ---------- Combined Exam View ----------
-  function pickExamQuestions() {
-    var pool = (DATA.quizzes || []).filter(function (q) {
-      return examState.moduleFilter === 'all' || String(q.moduleId) === String(examState.moduleFilter);
-    }).slice();
-    for (var i = pool.length - 1; i > 0; i--) {
+  // ---------- Combined Exam & Student Quiz Views ----------
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
-      var tmp = pool[i];
-      pool[i] = pool[j];
-      pool[j] = tmp;
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
     }
+    return copy;
+  }
+
+  function pickExamQuestions() {
+    var pool = shuffleArray((DATA.quizzes || []).filter(function (q) {
+      return examState.moduleFilter === 'all' || String(q.moduleId) === String(examState.moduleFilter);
+    }));
     var limit = examState.count === 'all' ? pool.length : Math.min(Number(examState.count), pool.length);
     examState.questions = pool.slice(0, limit);
   }
@@ -896,6 +934,100 @@
           renderSidebar('exam');
         }
       }
+    });
+  }
+
+  function pickStudentQuestions() {
+    var qText = studentQuizState.query.trim().toLowerCase();
+    var filtered = (DATA.studentQuizzes || []).filter(function (item) {
+      if (studentQuizState.topic !== 'all' && item.topic !== studentQuizState.topic) return false;
+      if (qText) {
+        var hay = (item.author + ' ' + item.question + ' ' + item.options.join(' ') + ' ' + item.explanation).toLowerCase();
+        if (hay.indexOf(qText) === -1) return false;
+      }
+      return true;
+    });
+
+    if (studentQuizState.mode === 'all-seq') {
+      studentQuizState.questions = filtered;
+    } else {
+      var shuffled = shuffleArray(filtered);
+      var limit = studentQuizState.mode === 'rand-20' ? 20
+        : (studentQuizState.mode === 'rand-40' ? 40 : shuffled.length);
+      studentQuizState.questions = shuffled.slice(0, Math.min(limit, shuffled.length));
+    }
+  }
+
+  function renderStudentQuizView(main) {
+    var allSq = DATA.studentQuizzes || [];
+    var topicCounts = {};
+    allSq.forEach(function (q) { topicCounts[q.topic] = (topicCounts[q.topic] || 0) + 1; });
+
+    var topicOrder = ['op', 'rezervy', 'cp', 'prenajom', 'vseobecne'];
+    var topicOpts = '<option value="all">Všetky okruhy (' + allSq.length + ')</option>' +
+      topicOrder.map(function (t) {
+        return '<option value="' + t + '"' + (studentQuizState.topic === t ? ' selected' : '') + '>' +
+          esc(STUDENT_TOPIC_LABELS[t] || t) + ' (' + (topicCounts[t] || 0) + ')</option>';
+      }).join('');
+
+    main.innerHTML = (
+      '<div class="page-header">' +
+        '<div>' +
+          '<div class="page-kicker">Študentská banka otázok</div>' +
+          '<h2 class="page-title">Študentské otázky (' + allSq.length + ')</h2>' +
+          '<p class="page-subtitle">Otázky vytvorené študentmi zo 4 okruhov: Opravné položky, Rezervy a ČR, Cenné papiere a Finančný prenájom.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="toolbar">' +
+        '<select id="sq-topic" class="control-select" aria-label="Okruh otázok">' + topicOpts + '</select>' +
+        '<select id="sq-mode" class="control-select" aria-label="Režim zobrazenia">' +
+          '<option value="all-seq"' + (studentQuizState.mode === 'all-seq' ? ' selected' : '') + '>Všetky vyfiltrované (poradie)</option>' +
+          '<option value="all-rand"' + (studentQuizState.mode === 'all-rand' ? ' selected' : '') + '>Všetky vyfiltrované (náhodne)</option>' +
+          '<option value="rand-20"' + (studentQuizState.mode === 'rand-20' ? ' selected' : '') + '>Náhodných 20</option>' +
+          '<option value="rand-40"' + (studentQuizState.mode === 'rand-40' ? ' selected' : '') + '>Náhodných 40</option>' +
+        '</select>' +
+        '<input type="search" id="sq-search" class="control-input" style="min-width:240px;flex:1;" placeholder="Hľadať otázku alebo autora (napr. Schneider)..." value="' + esc(studentQuizState.query) + '" aria-label="Hľadať v študentských otázkach">' +
+        '<button type="button" id="sq-refresh" class="btn btn-primary">Obnoviť / Zamiešať</button>' +
+      '</div>' +
+      '<div id="sq-quiz-body"></div>'
+    );
+
+    function updateStudentQuizBody() {
+      pickStudentQuestions();
+      var body = document.getElementById('sq-quiz-body');
+      body.innerHTML = renderQuizSection(studentQuizState.questions, {
+        title: 'Precvičovanie študentských otázok (' + studentQuizState.questions.length + ')'
+      });
+      bindQuiz(body, function (res, isReset) {
+        if (isReset) {
+          updateStudentQuizBody();
+          return;
+        }
+        var prev = state.studentQuizBest;
+        if (!prev || res.best > prev.best) {
+          state.studentQuizBest = { best: res.best, total: res.total };
+          saveState();
+          renderSidebar('student-quiz');
+        }
+      });
+    }
+
+    updateStudentQuizBody();
+
+    document.getElementById('sq-topic').addEventListener('change', function () {
+      studentQuizState.topic = this.value;
+      updateStudentQuizBody();
+    });
+    document.getElementById('sq-mode').addEventListener('change', function () {
+      studentQuizState.mode = this.value;
+      updateStudentQuizBody();
+    });
+    document.getElementById('sq-search').addEventListener('input', function () {
+      studentQuizState.query = this.value;
+      updateStudentQuizBody();
+    });
+    document.getElementById('sq-refresh').addEventListener('click', function () {
+      updateStudentQuizBody();
     });
   }
 
@@ -1125,6 +1257,8 @@
       }
     } else if (route === 'exam') {
       renderExamView(main);
+    } else if (route === 'student-quiz') {
+      renderStudentQuizView(main);
     } else if (route === 'flashcards') {
       renderFlashcardsView(main);
     } else if (route === 'accounts') {
@@ -1143,6 +1277,7 @@
     var modules = DATA.modules || [];
     var af = DATA.agrofarma;
     var quizzes = DATA.quizzes || [];
+    var studentQuizzes = DATA.studentQuizzes || [];
     var flashcards = DATA.flashcards || [];
 
     if (accounts.length < 80) errors.push('Too few accounts: ' + accounts.length);
@@ -1190,6 +1325,16 @@
       if ((qByMod[m] || 0) < 8) errors.push('Module ' + m + ' has fewer than 8 quiz questions');
     }
 
+    if (studentQuizzes.length !== 228) {
+      errors.push('Expected 228 student quiz questions, got ' + studentQuizzes.length);
+    } else {
+      studentQuizzes.forEach(function (sq) {
+        if (!sq.id || !sq.topic || !sq.author || !sq.question || !Array.isArray(sq.options) || sq.options.length < 3 || sq.correct < 0 || sq.correct >= sq.options.length) {
+          errors.push('Invalid student quiz question ' + (sq && sq.id));
+        }
+      });
+    }
+
     var fcByMod = {};
     flashcards.forEach(function (c) {
       fcByMod[c.moduleId] = (fcByMod[c.moduleId] || 0) + 1;
@@ -1207,6 +1352,7 @@
         modules: modules.length + (af ? 1 : 0),
         agrofarmaRows: af ? af.journalEntries.length : 0,
         quizzes: quizzes.length,
+        studentQuizzes: studentQuizzes.length,
         flashcards: flashcards.length
       }
     };
