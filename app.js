@@ -17,6 +17,7 @@
 
   var TYPE_LABELS = {
     'A': 'Aktívny',
+    'K': 'Korekčný k aktívam (pasívny zostatok)',
     'P': 'Pasívny',
     'N': 'Nákladový',
     'V': 'Výnosový',
@@ -434,6 +435,14 @@
             checkTrainerAll(box);
           }
         });
+
+        box.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && e.target && e.target.classList.contains('train-input')) {
+            e.preventDefault();
+            var row = e.target.closest('.trainer-row');
+            if (row) checkTrainerRow(row);
+          }
+        });
       })(boxes[i]);
     }
   }
@@ -452,41 +461,68 @@
     if (fb) fb.classList.add('hidden');
   }
 
+  function checkTrainerRow(row) {
+    var inputs = row.querySelectorAll('.train-input');
+    var rowOk = true;
+    var expectedParts = [];
+    for (var j = 0; j < inputs.length; j++) {
+      var inp = inputs[j];
+      var field = inp.getAttribute('data-field');
+      var exp = inp.getAttribute('data-expected');
+      var val = inp.value;
+      var matched = field === 'amount' ? isAccountOrAmount(val, exp, true) : isAccountOrAmount(val, exp, false);
+      inp.classList.remove('is-correct', 'is-wrong');
+      inp.classList.add(matched ? 'is-correct' : 'is-wrong');
+      if (!matched) {
+        rowOk = false;
+        expectedParts.push(field.toUpperCase() + ': ' + exp);
+      }
+    }
+    var fb = row.querySelector('[data-row-feedback]');
+    if (fb) {
+      fb.classList.remove('hidden', 'feedback-ok', 'feedback-wrong');
+      if (rowOk) {
+        fb.textContent = 'Správne!';
+        fb.classList.add('feedback-ok');
+      } else {
+        fb.textContent = 'Očakávané: ' + expectedParts.join(' | ');
+        fb.classList.add('feedback-wrong');
+      }
+    }
+    return rowOk;
+  }
+
   function checkTrainerAll(box) {
     var rows = box.querySelectorAll('.trainer-row');
     var okRows = 0;
+    var filledRows = 0;
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
       var inputs = row.querySelectorAll('.train-input');
-      var rowOk = true;
-      var expectedParts = [];
-      for (var j = 0; j < inputs.length; j++) {
-        var inp = inputs[j];
-        var field = inp.getAttribute('data-field');
-        var exp = inp.getAttribute('data-expected');
-        var val = inp.value;
-        var matched = field === 'amount' ? isAccountOrAmount(val, exp, true) : isAccountOrAmount(val, exp, false);
-        inp.classList.remove('is-correct', 'is-wrong');
-        inp.classList.add(matched ? 'is-correct' : 'is-wrong');
-        if (!matched) {
-          rowOk = false;
-          expectedParts.push(field.toUpperCase() + ': ' + exp);
+      var hasAny = false;
+      for (var k = 0; k < inputs.length; k++) {
+        if (inputs[k].value.trim() !== '') {
+          hasAny = true;
+          break;
         }
       }
-      var fb = row.querySelector('[data-row-feedback]');
-      if (fb) {
-        fb.classList.remove('hidden', 'feedback-ok', 'feedback-wrong');
-        if (rowOk) {
-          okRows++;
-          fb.textContent = 'Správne!';
-          fb.classList.add('feedback-ok');
-        } else {
-          fb.textContent = 'Očakávané: ' + expectedParts.join(' | ');
-          fb.classList.add('feedback-wrong');
-        }
+      if (!hasAny) {
+        for (var c = 0; c < inputs.length; c++) inputs[c].classList.remove('is-correct', 'is-wrong');
+        var emptyFb = row.querySelector('[data-row-feedback]');
+        if (emptyFb) emptyFb.classList.add('hidden');
+        continue;
       }
+      filledRows++;
+      if (checkTrainerRow(row)) okRows++;
     }
-    showTrainerSummary(box, 'Výsledok kontroly: ' + okRows + ' / ' + rows.length + ' riadkov správne.', okRows === rows.length);
+    if (filledRows === 0) {
+      showTrainerSummary(box, 'Najprv vyplňte aspoň jeden riadok alebo použite tlačidlo Odkryť.', false);
+      return;
+    }
+    var unfilled = rows.length - filledRows;
+    var msg = 'Skontrolovaných vyplnených riadkov: ' + okRows + ' / ' + filledRows + ' správne' +
+      (unfilled > 0 ? ' (nevyplnených: ' + unfilled + ').' : '.');
+    showTrainerSummary(box, msg, okRows === filledRows);
   }
 
   function isAccountOrAmount(val, exp, isAmt) {
@@ -661,6 +697,7 @@
       '<div class="stat-strip">' +
         '<div class="stat-card"><div class="stat-label">Splnené moduly</div><div class="stat-value">' + doneCount + ' / 9</div></div>' +
         '<div class="stat-card"><div class="stat-label">Skúškové otázky</div><div class="stat-value">' + totalQuizzes + '</div></div>' +
+        '<div class="stat-card"><div class="stat-label">Študentské otázky</div><div class="stat-value">' + (DATA.studentQuizzes || []).length + '</div></div>' +
         '<div class="stat-card"><div class="stat-label">Zvládnuté kartičky</div><div class="stat-value">' + knownCount + ' / ' + totalCards + '</div></div>' +
         '<div class="stat-card"><div class="stat-label">Skúškový test</div><div class="stat-value">' + (state.examBestScore ? (state.examBestScore.best + '/' + state.examBestScore.total) : '—') + '</div></div>' +
       '</div>' +
@@ -886,6 +923,12 @@
     return copy;
   }
 
+  function isBetterScore(next, prev) {
+    if (!prev || !prev.total) return true;
+    var prevPct = Math.round((prev.best / prev.total) * 100);
+    return next.pct > prevPct || (next.pct === prevPct && next.total >= prev.total);
+  }
+
   function pickExamQuestions() {
     var pool = shuffleArray((DATA.quizzes || []).filter(function (q) {
       return examState.moduleFilter === 'all' || String(q.moduleId) === String(examState.moduleFilter);
@@ -945,8 +988,7 @@
         return;
       }
       if (examState.moduleFilter === 'all') {
-        var prev = state.examBestScore;
-        if (!prev || res.best > prev.best) {
+        if (isBetterScore(res, state.examBestScore)) {
           state.examBestScore = { best: res.best, total: res.total };
           saveState();
           renderSidebar('exam');
@@ -1004,7 +1046,7 @@
           '<option value="rand-20"' + (studentQuizState.mode === 'rand-20' ? ' selected' : '') + '>Náhodných 20</option>' +
           '<option value="rand-40"' + (studentQuizState.mode === 'rand-40' ? ' selected' : '') + '>Náhodných 40</option>' +
         '</select>' +
-        '<input type="search" id="sq-search" class="control-input" style="min-width:240px;flex:1;" placeholder="Hľadať otázku alebo autora (napr. Schneider)..." value="' + esc(studentQuizState.query) + '" aria-label="Hľadať v študentských otázkach">' +
+        '<input type="search" id="sq-search" class="control-input" style="flex:1;" placeholder="Hľadať otázku alebo autora (napr. Schneider)..." value="' + esc(studentQuizState.query) + '" aria-label="Hľadať v študentských otázkach">' +
         '<button type="button" id="sq-refresh" class="btn btn-primary">Obnoviť / Zamiešať</button>' +
       '</div>' +
       '<div id="sq-quiz-body"></div>'
@@ -1021,11 +1063,12 @@
           updateStudentQuizBody();
           return;
         }
-        var prev = state.studentQuizBest;
-        if (!prev || res.best > prev.best) {
-          state.studentQuizBest = { best: res.best, total: res.total };
-          saveState();
-          renderSidebar('student-quiz');
+        if (studentQuizState.topic === 'all' && studentQuizState.query.trim() === '') {
+          if (isBetterScore(res, state.studentQuizBest)) {
+            state.studentQuizBest = { best: res.best, total: res.total };
+            saveState();
+            renderSidebar('student-quiz');
+          }
         }
       });
     }
@@ -1143,7 +1186,14 @@
         var el = document.getElementById('flashcard-el');
         if (el) el.classList.toggle('is-flipped', flashState.flipped);
       };
-      document.getElementById('flashcard-el').addEventListener('click', flipCard);
+      var fcEl = document.getElementById('flashcard-el');
+      fcEl.addEventListener('click', flipCard);
+      fcEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          flipCard();
+        }
+      });
       document.getElementById('fc-flip').addEventListener('click', flipCard);
       document.getElementById('fc-prev').addEventListener('click', function () {
         flashState.index = (flashState.index - 1 + list.length) % list.length;
@@ -1191,10 +1241,11 @@
         '</div>' +
       '</div>' +
       '<div class="toolbar">' +
-        '<input type="search" id="acc-search" class="control-input" style="min-width:260px;flex:1;" placeholder="Hľadať podľa čísla účtu, názvu alebo použitia..." value="' + esc(accountFilter.query) + '" aria-label="Hľadať účet">' +
+        '<input type="search" id="acc-search" class="control-input" style="flex:1;" placeholder="Hľadať podľa čísla účtu, názvu alebo použitia..." value="' + esc(accountFilter.query) + '" aria-label="Hľadať účet">' +
         '<select id="acc-class" class="control-select" aria-label="Filter triedy">' + classOpts + '</select>' +
         '<select id="acc-mod" class="control-select" aria-label="Filter modulu">' + modOpts + '</select>' +
       '</div>' +
+      '<div class="text-muted" style="font-size:0.82rem;margin-bottom:0.45rem;">Legenda typov: <strong>A</strong> Aktívny · <strong>K</strong> Korekčný k A (pasívny zostatok) · <strong>P</strong> Pasívny · <strong>A/P</strong> Aktívny/Pasívny · <strong>N</strong> Nákladový · <strong>V</strong> Výnosový · <strong>U</strong> Uzávierkový</div>' +
       '<div id="acc-count" class="text-muted" style="margin-bottom:0.5rem;"></div>' +
       '<div id="acc-table-wrap"></div>'
     );
@@ -1299,6 +1350,12 @@
     var flashcards = DATA.flashcards || [];
 
     if (accounts.length < 80) errors.push('Too few accounts: ' + accounts.length);
+    var accMap = {};
+    accounts.forEach(function (a) { accMap[a.code] = a; });
+    if (!accMap['555']) errors.push('Missing account 555');
+    ['082', '092', '196', '391'].forEach(function (c) {
+      if (!accMap[c] || accMap[c].type !== 'K') errors.push('Contra-asset account ' + c + ' must have type K');
+    });
     if (modules.length !== 8) errors.push('Expected 8 standard modules, got ' + modules.length);
     for (var i = 0; i < 8; i++) {
       var expectedId = i + 1;

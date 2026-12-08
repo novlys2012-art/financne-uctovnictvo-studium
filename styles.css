@@ -58,6 +58,7 @@ html, body {
 a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .hidden { display: none !important; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -315,7 +316,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .grid-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 0.9rem;
   margin-bottom: 1.25rem;
 }
@@ -342,7 +343,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .stat-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
   gap: 0.8rem;
   margin-bottom: 1.25rem;
 }
@@ -433,6 +434,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Tables & Accounting Journal */
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -483,6 +485,7 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
   border-radius: 4px;
 }
 .type-A { background: var(--info-bg); color: var(--info); }
+.type-K { background: var(--warn-bg); color: var(--warn); border: 1px dashed var(--warn); }
 .type-P { background: var(--warn-bg); color: var(--warn); }
 .type-N { background: var(--danger-bg); color: var(--danger); }
 .type-V { background: var(--ok-bg); color: var(--ok); }
@@ -624,6 +627,8 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
+  max-width: 100%;
+  min-width: 0;
 }
 
 .flashcard-stage {
@@ -659,6 +664,7 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
   justify-content: center;
   align-items: center;
   text-align: center;
+  overflow-y: auto;
   box-shadow: var(--shadow);
 }
 
@@ -692,7 +698,7 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
 /* Two-column financial statements (701 / 710 / 702) */
 .two-col-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 1rem;
   margin-bottom: 1rem;
 }
@@ -710,6 +716,17 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
   .sidebar.open { transform: translateX(0); }
   .sidebar-backdrop.open { display: block; }
   .main-content { padding: 1rem 1rem 2.5rem; }
+}
+
+@media (max-width: 600px) {
+  .page-title { font-size: 1.32rem; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar > *, .toolbar label { width: 100%; }
+  .toolbar select, .toolbar input { width: 100%; }
+  .train-input, .control-input, .control-select { font-size: 16px; }
+  .flashcard { min-height: 270px; }
+  .flashcard-face { padding: 1.15rem; }
+  .flashcard-front-text { font-size: 1.15rem; }
 }
 
 @media print {

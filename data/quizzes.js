@@ -28,7 +28,7 @@ window.FU_DATA.quizzes = [
       'V oboch prípadoch sa zruší až pri zostavení konečného účtu súvahového 702'
     ],
     correct: 0,
-    explanation: 'Pri zániku dôvodu sa OP zúčtuje výsledkovo opačným zápisom k tvorbe. Pri vyradení majetku (predaj, likvidácia, odpis pohľadávky) sa OP zúčtuje súvahovo voči príslušnému majetkovému účtu.'
+    explanation: 'Pri zániku dôvodu sa OP zúčtuje výsledkovo opačným zápisom k tvorbe. Pri vyradení majetku sa OP zúčtuje súvahovo voči účtu oprávok (09x / 07x, 08x pri odpisovanom DM) alebo voči príslušnému majetkovému účtu (19x / 112, 132; 391 / 311).'
   },
   {
     id: 'q-1-3',
@@ -474,7 +474,7 @@ window.FU_DATA.quizzes = [
     id: 'q-4-9',
     moduleId: 4,
     type: 'teoria',
-    question: 'Ktoré cenné papiere môžu mať podľa formy výhradne podobu cenného papiera NA MENO (au nom)?',
+    question: 'Ktoré cenné papiere môžu byť vydané podľa formy výhradne NA MENO (au nom)?',
     options: [
       'Vkladové listy a vkladné knižky',
       'Dlhopisy a akcie akciovej spoločnosti',
@@ -548,13 +548,13 @@ window.FU_DATA.quizzes = [
     type: 'predkontacia',
     question: 'Akým zápisom účtuje PRENAJÍMATEĽ odovzdanie prenajatého dlhodobého hmotného majetku (istinu) a jeho vyradenie zo svojho majetku?',
     options: [
-      '374 / 641 (pohľadávka istina) a 541 / 022 (vyradenie v ZC)',
+      '374 / 641 (pohľadávka istina) a 541 / 022 (vyradenie neodpisovaného/novonakúpeného majetku)',
       '042 / 474 a 022 / 042',
       '311 / 604 a 504 / 132',
       '374 / 662 a 551 / 082'
     ],
     correct: 0,
-    explanation: 'Prenajímateľ zaúčtuje pohľadávku v istine na 374 / 641 (+ DPH 374 / 343) a majetok vyradí v zostatkovej cene na 541 / 022.'
+    explanation: 'Prenajímateľ zaúčtuje pohľadávku v istine na 374 / 641 (+ DPH 374 / 343) a novonakúpený majetok bez oprávok vyradí zápisom 541 / 022 (pri už odpisovanom majetku doúčtuje ZC 541 / 082 a vyradí 082 / 022).'
   },
   {
     id: 'q-5-6',
@@ -816,7 +816,7 @@ window.FU_DATA.quizzes = [
     id: 'q-7-8',
     moduleId: 7,
     type: 'predkontacia',
-    question: 'Ktorým účtom zachytí družstvo zapísanie základného imania do obchodného registra na základe splácania vkladov členov?',
+    question: 'Ktorým zápisom zachytí družstvo upísanie základného imania členmi (predpis pohľadávky za upísané vklady)?',
     options: [
       '353 / 411',
       '221 / 418',
@@ -888,7 +888,7 @@ window.FU_DATA.quizzes = [
     id: 'q-8-5',
     moduleId: 8,
     type: 'predkontacia',
-    question: 'Do konca roka prišla faktúra na materiál (účtovaná na D 111), ale samotný materiál je ešte na ceste (nebol prevzatý na sklad). Ako sa k 31. 12. vynuluje účet 111?',
+    question: 'Do konca roka prišla faktúra na materiál (účtovaná na MD 111 / D 321), ale samotný materiál je ešte na ceste (nebol prevzatý na sklad). Ako sa k 31. 12. vynuluje účet 111?',
     options: [
       '119 / 111',
       '112 / 111',
@@ -974,29 +974,29 @@ window.FU_DATA.quizzes = [
     id: 'q-9-3',
     moduleId: 9,
     type: 'predkontacia',
-    question: 'Ako sa v príklade AGROFARMA zaúčtuje dodávateľská faktúra za nákup traktora do dlhodobého hmotného majetku (prípad 2) a jeho zaradenie (prípad 4)?',
+    question: 'Ako sa v príklade AGROFARMA zaúčtuje dodávateľská faktúra za nákup nového traktora (prípad 3) a jeho zaradenie do používania (prípad 4)?',
     options: [
-      'FaD 042 / 321 (základ) a 343 / 321 (DPH 23 %); zaradenie 022 / 042',
-      'FaD 022 / 321 vrátane DPH; zaradenie 042 / 022',
-      'FaD 111 / 321; zaradenie 112 / 111',
-      'FaD 042 / 474 a 343 / 474; zaradenie 022 / 042'
+      'PFA 042 / 321 (základ 24 000 €) a 343 / 321 (DPH 23 %); zaradenie 022 / 042',
+      'PFA 022 / 321 vrátane DPH; zaradenie 042 / 022',
+      'PFA 111 / 321; zaradenie 112 / 111',
+      'PFA 042 / 474 a 343 / 474; zaradenie 022 / 042'
     ],
     correct: 0,
-    explanation: 'Nákup stroja sa obstaráva cez účet 042 (a DPH 343 / 321) vrátane montáže/prepravy a následne sa zaraďuje do užívania zápisom 022 / 042.'
+    explanation: 'Nákup nového traktora (prípad 3) sa obstaráva cez účet 042 (24 000 €) a DPH 23 % na 343 / 321 (5 520 €); v prípade 4 sa zaradí do používania zápisom 022 / 042.'
   },
   {
     id: 'q-9-4',
     moduleId: 9,
     type: 'predkontacia',
-    question: 'V príklade AGROFARMA boli prijaté účelové dotácie z Pôdohospodárskej platobnej agentúry na prevádzkové náklady a na obstaranie traktora. Ktorý zápis zachytáva nárok a zúčtovanie pri odpise traktora?',
+    question: 'V príklade AGROFARMA vznikol nárok na dotáciu zo štátneho rozpočtu vo výške 50 % z obstarávacej ceny nového traktora (12 000 €). Ktorý zápis zachytáva nárok (prípad 6) a zúčtovanie časti dotácie pri odpise traktora (prípad 21)?',
     options: [
-      'Nárok 346 / 384 a rozpustenie vo výške odpisov traktora 384 / 648',
+      'Nárok 346 / 384 (12 000 €) a rozpustenie vo výške 50 % odpisu traktora 384 / 648 (1 500 €)',
       'Nárok 346 / 648 ihneď pre celú výšku dotácie na traktor',
-      'Nárok 221 / 413 bez účtovania cez účet 384',
+      'Nárok 221 / 417 bez účtovania cez účet 384',
       'Nárok 346 / 601'
     ],
     correct: 0,
-    explanation: 'Dotácia na odpisovaný dlhodobý majetok sa účtuje na výnosy budúcich období (346 / 384) a postupne rozpúšťa do výnosov (384 / 648) vo výške účtovných odpisov daného majetku.'
+    explanation: 'Dotácia zo ŠR na odpisovaný DHM sa účtuje na výnosy budúcich období (346 / 384 = 12 000 €) a postupne sa rozpúšťa do výnosov (384 / 648) v pomere k odpisom traktora (50 % z odpisu 3 000 € = 1 500 €).'
   },
   {
     id: 'q-9-5',
@@ -1024,7 +1024,7 @@ window.FU_DATA.quizzes = [
       '701 / 710'
     ],
     correct: 0,
-    explanation: 'Strata znamená pasívny zostatok (prebytok MD nad D na 710), ktorý sa uzatvára zápisom na MD účtu 702 a na D účtu 710 (702 / 710).'
+    explanation: 'Strata znamená prebytok strany MD (nákladov) nad stranou D (výnosov) na účte 710, ktorý sa vyrovná a uzavrie na KÚS zápisom 702 / 710.'
   },
   {
     id: 'q-9-7',
@@ -1060,12 +1060,12 @@ window.FU_DATA.quizzes = [
     type: 'teoria',
     question: 'Ako ovplyvní vytvorená opravná položka k pohľadávkam (účet 391) a oprávky k dlhodobému majetku (účet 082) konečnú súvahu AGROFARMA v netto ocenení?',
     options: [
-      'Odpočítavajú sa od brutto hodnoty aktív na strane Aktív (korekcia), čím znižujú celkovú bilančnú sumu z 180 196 € na 142 792 €',
+      'Odpočítavajú sa od brutto aktív (171 342 € po presune straty 8 854 € do vlastného imania) v stĺpci Korekcia (24 550 + 4 000 = 28 550 €), čím vzniknú netto aktíva 142 792 €',
       'Pripisujú sa na stranu Pasív medzi vlastné zdroje',
       'Ostávajú v netto súvahe na strane Pasív ako dlhodobé záväzky',
       'Úplne sa vynulujú oproti základnému imaniu 411'
     ],
     correct: 0,
-    explanation: 'V súvahe sa majetok vykazuje v netto ocenení – oprávky (082) a opravné položky (391) sa vykazujú v stĺpci Korekcia na strane Aktív a znižujú sumu 180 196 € na 142 792 €.'
+    explanation: 'KÚS 702 má obrat 180 196 €. Po presune účtovnej straty 8 854 € do vlastného imania na stranu Pasív (brutto aktíva = 171 342 €) sa v stĺpci Korekcia odpočítajú oprávky 082 (24 550 €) a OP 391 (4 000 €), výsledkom je netto súvaha 142 792 €.'
   }
 ];

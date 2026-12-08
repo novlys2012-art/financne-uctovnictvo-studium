@@ -22,7 +22,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-fp-2',
     topic: 'prenajom',
     author: 'Samuel Vančo',
-    question: 'Čo z nasledujúceho je podmienkou finančného prenájmu podľa zákona o dani z príjmov??',
+    question: 'Čo z nasledujúceho je podmienkou finančného prenájmu podľa zákona o dani z príjmov?',
     options: [
       'vlastnícke právo prechádza na daňovníka ihneď pri podpise zmluvy',
       'doba trvania nájmu je najmenej 60% doby odpisovania majetku',
@@ -41,7 +41,7 @@ window.FU_DATA.studentQuizzes = [
       '221-Bankové účty',
       '231-krátkodobé bankové úvery',
       '335- Pohľadávky',
-      '315 Pstatné pohľadávky'
+      '315 Ostatné pohľadávky'
     ],
     correct: 1,
     explanation: 'Opatrenia MF SR. č. 23054/2002-92 postupy účtovania v podvojnom účtovníctve §47 ods. 4'
@@ -106,9 +106,9 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-fp-8',
     topic: 'prenajom',
     author: 'Orsolya Kováčová',
-    question: 'Aké účtovné a daňové špecifikum je typické pre finančný prenájom z pohľadu nájmocu?',
+    question: 'Aké účtovné a daňové špecifikum je typické pre finančný prenájom z pohľadu nájomcu?',
     options: [
-      'Predmet lízingu účtovne aj daňovo odpisuje prenajímateľ, nie nájmoca',
+      'Predmet lízingu účtovne aj daňovo odpisuje prenajímateľ, nie nájomca',
       'Nájomca si môže dať celé nájomné do daňových výdavkov naraz v momente podpisu zmluvy',
       'Predmet lízingu zaraďuje do svojho majetku a odpisuje ho nájomca, hoci právnym vlastníkom sa stáva až po splatení',
       'Finančný prenájom je úplne oslobodený od DPH a neúčtujú sa pri ňom žiadne úroky'
@@ -261,7 +261,7 @@ window.FU_DATA.studentQuizzes = [
     question: 'Kedy v štandardnom prípade prechádza vlastnícke právo k predmetu finančného prenájmu na nájomcu ?',
     options: [
       'Ihneď po podpise zmluvy a prevzatí predmetu.',
-      'Až po úplnom zaplatení všetkých dohodnutých splátok a zostakovej hodnoty predmetu.',
+      'Až po úplnom zaplatení všetkých dohodnutých splátok a zostatkovej hodnoty predmetu.',
       'Vlastníkom predmetu je nájomca už od začiatku, spoločnosť má na ňom iba záložného právo.',
       'Vlastnícke právo prechádza automaticky po zaplatení polovice splátkového kalendára.'
     ],
@@ -274,9 +274,9 @@ window.FU_DATA.studentQuizzes = [
     author: 'Michaela Hodásová',
     question: 'Aký je hlavný rozdiel medzi debetnou a kreditnou kartou?',
     options: [
-      'debetná karta podkytuje úver, kreditná čerpá vlastné peniaze',
+      'debetná karta poskytuje úver, kreditná čerpá vlastné peniaze',
       'obe karty umožňujú čerpať úver, líšia sa splácaním',
-      'debetná karta čerpá peniaze u účtu, kreditná umožňuje čerpať úver',
+      'debetná karta čerpá peniaze z účtu, kreditná umožňuje čerpať úver',
       'kreditná karta je viazaná na bežný účet, debetná na úverový rámec'
     ],
     correct: 2,
@@ -345,7 +345,7 @@ window.FU_DATA.studentQuizzes = [
     question: 'Ako sa v účtovníctve klienta (postupcu) účtuje postúpenie (predaj) pohľadávky voči odberateľovi faktoringovej spoločnosti a jej vyradenie z účtovníctva?',
     options: [
       'Postúpenie pohľadávky: MD 315 / D 646 ; vyradenie pohľadávky: MD 546 / D 311',
-      'Postúpenie pohľadávky: MD 221 / D 604 r; vyradenie pohľadávky: MD 518 / D 311',
+      'Postúpenie pohľadávky: MD 221 / D 604; vyradenie pohľadávky: MD 518 / D 311',
       'Postúpenie pohľadávky: MD 311 / D 646; vyradenie pohľadávky: MD 546 / D 315',
       'Postúpenie pohľadávky: MD 315 / D 311 ; vyradenie pohľadávky sa samostatne do nákladov neúčtuje'
     ],
@@ -512,7 +512,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-cp-13',
     topic: 'cp',
     author: 'Orsolya Kováčová',
-    question: 'Ktorý cenný papierpotvrdzuje majetkový podiel v a.s. a právo na dividendu?',
+    question: 'Ktorý cenný papier potvrdzuje majetkový podiel v a.s. a právo na dividendu?',
     options: [
       'Dlhopis',
       'Akcia',
@@ -568,7 +568,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-cp-17',
     topic: 'cp',
     author: 'Samuel Vančo',
-    question: 'Čo je to ISIN??',
+    question: 'Čo je to ISIN?',
     options: [
       'peňažná suma, na ktorú cenný papier znie',
       'označenie cenného papiera podľa medzinárodného systému číslovania na identifikáciu cenných papierov',
@@ -674,7 +674,8 @@ window.FU_DATA.studentQuizzes = [
       '061/221'
     ],
     correct: 2,
-    explanation: 'opatrenie MF SR č. 23054/2002-92'
+    explanation: 'opatrenie MF SR č. 23054/2002-92',
+    note: 'Zjednodušený zápis z otázky; v postupoch účtovania sa KFM zvyčajne obstaráva cez účet 259 (259 / 221 a zaradenie 251 / 259).'
   },
   {
     id: 'sq-cp-25',
@@ -827,7 +828,8 @@ window.FU_DATA.studentQuizzes = [
       '251 / 221'
     ],
     correct: 1,
-    explanation: 'opatrenie MF SR č. 23054/2002-92'
+    explanation: 'opatrenie MF SR č. 23054/2002-92',
+    note: 'Autorka označila B (221 / 662); pri dlhopisoch v DFM/KFM sa výnosové úroky podľa PÚ účtujú aj cez účty 665 (DFM) a 666 (KFM).'
   },
   {
     id: 'sq-cp-36',
@@ -960,7 +962,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-rz-2',
     topic: 'rezervy',
     author: 'Márk Kozma',
-    question: 'Ako definuje rezervu slovenskä účtovná legislatíva podľa ZoÚ',
+    question: 'Ako definuje rezervu slovenská účtovná legislatíva podľa ZoÚ?',
     options: [
       'Ako majetok, pri ktorom došlo k trvalému zníženiu jeho ocenenia',
       'Ako záväzok s neistým časovým vymedzením alebo výškou',
@@ -1017,7 +1019,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-rz-6',
     topic: 'rezervy',
     author: 'Michaela Hodásová',
-    question: 'Ktoré tvrdenie o tovrbe a použití rezerv je správne?',
+    question: 'Ktoré tvrdenie o tvorbe a použití rezerv je správne?',
     options: [
       'rezervy sa môžu použiť na akýkoľvek účel podľa rozhodnutia účtovnej jednotky',
       'rezervy sa tvoria bez ohľadu na možné riziká a straty',
@@ -1067,7 +1069,8 @@ window.FU_DATA.studentQuizzes = [
       'rezerva, kt. tvorba účtovaná ako náklad je uznaná za daňový výdavok a ani náklad, na ktorý sa viaže použitie rezervy, nebude nikdy uznaný za daňový výdavok'
     ],
     correct: 0,
-    explanation: 'Zákon č. 595/2003 Z. z. o dani z prijmov - § 19 ods. 3'
+    explanation: 'Zákon č. 595/2003 Z. z. o dani z príjmov - § 19 ods. 3',
+    note: 'Všetky 4 možnosti predstavujú kategórie členenia rezerv z prednášky; autorka označila ako kľúč A.'
   },
   {
     id: 'sq-rz-10',
@@ -1230,7 +1233,7 @@ window.FU_DATA.studentQuizzes = [
     question: 'Ktoré tvrdenie o dotáciách je správne?',
     options: [
       'Dotácia sa účtuje vždy jednorazovo do výnosov bez ohľadu na účel, na ktorý bola poskytnutá',
-      'Dotácia na oobstaranie dlhodobého hmotného majetku sa účtuje vždy do vlastného imania',
+      'Dotácia na obstaranie dlhodobého hmotného majetku sa účtuje vždy do vlastného imania',
       'Dotácia sa účtuje do výnosov alebo na účet 384 – Výnosy budúcich období podľa okolností, na ktoré bola poskytnutá.',
       'Dotácie sa v účtovníctve vôbec neúčtujú, ale uvádzajú sa iba v poznámkach účtovnej závierky.'
     ],
@@ -1538,7 +1541,7 @@ window.FU_DATA.studentQuizzes = [
     question: 'Na ktorý z uvedených nákladov platí zákaz uplatnenia časového rozlíšenia?',
     options: [
       'náklady na pokuty a penále',
-      'náklady na vpored zapatené nájomné',
+      'náklady na vopred zaplatené nájomné',
       'náklady na vopred zaplatené poistenie',
       'náklady na predplatné'
     ],
@@ -1549,7 +1552,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-rz-45',
     topic: 'rezervy',
     author: 'Ellis Rybáriková',
-    question: 'Ako sa účtuje nárok na dotáciu zo štátneho rozpočtu na odpisoný DHM pred jej pripísaním na bankový účet?',
+    question: 'Ako sa účtuje nárok na dotáciu zo štátneho rozpočtu na odpisovaný DHM pred jej pripísaním na bankový účet?',
     options: [
       '221/346',
       '346/648',
@@ -1633,8 +1636,8 @@ window.FU_DATA.studentQuizzes = [
     author: 'Simona Krajčíková',
     question: 'Ktoré tvrdenie o dotáciach je správne ?',
     options: [
-      'Dotácia sa vždy účtuje priamo do výnosov v momente jej priania na bankový účet',
-      'Dotácia sa účtuje do výnosov v období, v ktorom súvisí s nákladmi, na ktorých úpravu bola poskytnutá',
+      'Dotácia sa vždy účtuje priamo do výnosov v momente jej prijatia na bankový účet',
+      'Dotácia sa účtuje do výnosov v období, v ktorom súvisí s nákladmi, na ktorých úhradu bola poskytnutá',
       'Dotácia sa nikdy neúčtuje do výnosov'
     ],
     correct: 1,
@@ -1925,7 +1928,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-rz-72',
     topic: 'rezervy',
     author: 'Sofia Štefanovičová',
-    question: 'Čo sa posudzuje pri inventerizácii rezerv?',
+    question: 'Čo sa posudzuje pri inventarizácii rezerv?',
     options: [
       'iba dátum, kedy rezerva vznikla',
       'peňažné prostriedky na bankovom účte',
@@ -2180,7 +2183,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-op-12',
     topic: 'op',
     author: 'Peter Zúzik',
-    question: 'Zúčtovanie OP k pohľadavkke z dôvodu čiastočného alebo úplného zániku opodstatneného predpokladu sa účtuje?',
+    question: 'Zúčtovanie OP k pohľadávke z dôvodu čiastočného alebo úplného zániku opodstatneného predpokladu sa účtuje?',
     options: [
       '391/3xx',
       '211/547',
@@ -2253,9 +2256,9 @@ window.FU_DATA.studentQuizzes = [
     question: 'Čistá realizačná hodnota:',
     options: [
       'sa rovná účtovnej hodnote.',
-      'je hodnota mejtku alebo záväzku, v ktorej je tento majetok alebo záväzok ocenený v účtovníctve.',
+      'je hodnota majetku alebo záväzku, v ktorej je tento majetok alebo záväzok ocenený v účtovníctve.',
       'sa rovná reálnej hodnote.',
-      'je predpokladaná predajná cena majetku alebo zásob znížená o odhadované náklady na ich dokončenie a odhodavané náklady spojené s ich predajom.'
+      'je predpokladaná predajná cena majetku alebo zásob znížená o odhadované náklady na ich dokončenie a odhadované náklady spojené s ich predajom.'
     ],
     correct: 3,
     explanation: 'Opatrenia MF SR č. 23054/2002-92, §23 ods. 1'
@@ -2347,8 +2350,8 @@ window.FU_DATA.studentQuizzes = [
   {
     id: 'sq-op-24',
     topic: 'op',
-    author: 'VItalii Potoki',
-    question: 'Ak dlžník uhradí pohľadávku, ku ktorej bola otvorena opravna položka, tak učtovna jednotka ma:',
+    author: 'Vitalii Potoki',
+    question: 'Ak dlžník uhradí pohľadávku, ku ktorej bola otvorená opravná položka, tak účtovná jednotka má:',
     options: [
       'Opravnú položku zrušiť',
       'Opravnú položku zvýšiť',
@@ -2463,7 +2466,7 @@ window.FU_DATA.studentQuizzes = [
     question: 'Kedy sa tvorí opravná položka k majetku?',
     options: [
       'pri kúpe majetku',
-      'keď je opodstatnené predpokladaď zníženie hodnoty oproti oceneniu v účtovníctve',
+      'keď je opodstatnené predpokladať zníženie hodnoty oproti oceneniu v účtovníctve',
       'keď je majetok znehodnotený',
       'na konci každého mesiaca'
     ],
@@ -2505,7 +2508,7 @@ window.FU_DATA.studentQuizzes = [
     author: 'Sára Pajdučáková',
     question: 'kedy dochádza k zúčtovaniu OP?',
     options: [
-      'z dôvodu vyradenia majektu z účtovníctva',
+      'z dôvodu vyradenia majetku z účtovníctva',
       'z dôvodu poklesu predpokladaných budúcich ekonomických úžitkov pod účtovnú hodnotu majetku',
       'z dôvodu pravidelného ročného odpisovania dlhodobého hmotného a nehmotného majetku',
       'z dôvodu zistenia inventarizačného prebytku majetku pri riadnej fyzickej inventarizácii'
@@ -2759,8 +2762,8 @@ window.FU_DATA.studentQuizzes = [
     options: [
       'brutto: netto - korekcia; netto: pôvodná cena; korekcia: oprávky, OP',
       'brutto: pôvodná cena; netto: opravné položky; korekcia: oprávky',
-      'brutto: zostatková cena; netto: bruto - korekcia; korekcia: oprávky',
-      'brutto: pôvodná cena; netto: bruto - korekcia; korekcia: oprávky a OP'
+      'brutto: zostatková cena; netto: brutto - korekcia; korekcia: oprávky',
+      'brutto: pôvodná cena; netto: brutto - korekcia; korekcia: oprávky a OP'
     ],
     correct: 3,
     explanation: 'Opatrenie Ministerstva financií Slovenskej republiky z 31. marca 2003 č. 4455/2003-92: §2, ods. 3'
@@ -2854,7 +2857,7 @@ window.FU_DATA.studentQuizzes = [
     author: 'Henrieta Doričková',
     question: 'Ako sa v zmysle Postupov účtovania v podvojnom účtovníctve pre podnikateľov účtuje zúčtovanie (zrušenie) vytvorenej opravnej položky k dlhodobému hmotnému majetku z dôvodu jeho predaja (vyradenia)?',
     options: [
-      'Účtuje sa ako výnos na účte 648 – Ostatné výnosy z hospodárskej činnosti so súvzťažným zápisom na maďal účtu opravných položiek.',
+      'Účtuje sa ako výnos na účte 648 – Ostatné výnosy z hospodárskej činnosti so súvzťažným zápisom na Má dať účtu opravných položiek.',
       'Účtuje sa na ťarchu (stranu MD) príslušného účtu opravných položiek (skupina 09) so súvzťažným zápisom v prospech (strana D) príslušného účtu nákladov, na ktorom sa účtovala jej tvorba (napr. 553).',
       'Účtuje sa priamo v prospech účtu 428 – Nerozdelený zisk minulých rokov, nakoľko ide o úpravu ocenenia z minulých účtovných období.'
     ],
@@ -2914,7 +2917,7 @@ window.FU_DATA.studentQuizzes = [
       'OP sa automatický zmení na oprávky',
       'OP sa musí zúčtovať úplne alebo čiastočne podľa toho, do akej miery dôvod zníženia hodnoty pominul',
       'OP zostáva v účtovníctve až do vyradenia majetku',
-      'OP sa musí zdôjnásobiť'
+      'OP sa musí zdvojnásobiť'
     ],
     correct: 1,
     explanation: '',
@@ -3063,7 +3066,7 @@ window.FU_DATA.studentQuizzes = [
     id: 'sq-op-76',
     topic: 'op',
     author: 'Adela Demitrovičová',
-    question: 'Ku ktorým z nasledujúcich účtov nesmie účtovná jedotka podľa platných pravidiel tvoriť opravnu položku?',
+    question: 'Ku ktorým z nasledujúcich účtov nesmie účtovná jednotka podľa platných pravidiel tvoriť opravnú položku?',
     options: [
       '311 - Odberatelia',
       '353 - Pohľadávky za upísané vlastné imanie',
@@ -3093,13 +3096,14 @@ window.FU_DATA.studentQuizzes = [
     author: 'Bibiána Šurinčíková',
     question: 'Na akom účte účtujeme tvorbu alebo zúčtovanie OP?',
     options: [
-      'nákadový',
+      'nákladový',
       'pasívny',
       'aktívny',
       'je to účet s premenlivým zostatkom'
     ],
     correct: 1,
-    explanation: '§ 26 ods. 3 Zákon č. 431/2002 Z. z. o účtovníctve a § 2 ods. 4 písm. b) Opatrenie MF SR č. 23054/2002-92'
+    explanation: '§ 26 ods. 3 Zákon č. 431/2002 Z. z. o účtovníctve a § 2 ods. 4 písm. b) Opatrenie MF SR č. 23054/2002-92',
+    note: 'Súvahové účty OP (09x, 19x, 29x, 391) majú pasívny zostatok (korekcia aktív); samotná tvorba ide súvzťažne na nákladové účty (505, 547, 553, 565) alebo skupinu 61.'
   },
   {
     id: 'sq-op-79',
@@ -3164,7 +3168,7 @@ window.FU_DATA.studentQuizzes = [
     question: 'Firma eviduje pohľadávku voči odberateľovi vo výške 5000€. Odberateľ sa dostal do finančných problémov a firma predpokladá, že z pohľadávky vymôže iba 3500€. Čo by mala firma v tejto situácií vytvoriť?',
     options: [
       'rezervu vo výške 1500€',
-      'oprávné položky vo výške 1500€',
+      'opravné položky vo výške 1500€',
       'odpis pohľadávky vo výške 5000€',
       'nič, pretože pohľadávka ešte nie je splatná'
     ],
