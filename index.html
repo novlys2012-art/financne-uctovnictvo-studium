@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Finančné účtovníctvo – Príprava na skúšku (2026)</title>
   <meta name="description" content="Interaktívna študijná príručka pre slovenské finančné podvojné účtovníctvo: teória, predkontácie, príklady, kvízy, kartičky a príklad AGROFARMA.">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="mobile-topbar">
     <button id="menu-toggle" class="icon-btn" type="button" aria-label="Otvoriť alebo zavrieť menu" aria-expanded="false">☰</button>
     <span class="mobile-brand">Finančné účtovníctvo</span>
-    <button id="theme-toggle-mobile" class="icon-btn" type="button" aria-label="Prepnúť farebný režim">◐</button>
+    <div class="mobile-actions">
+      <button id="accounts-toggle-mobile" class="icon-btn mono" type="button" title="Účtový rozvrh" aria-label="Otvoriť Účtový rozvrh">Ú</button>
+      <button id="theme-toggle-mobile" class="icon-btn" type="button" aria-label="Prepnúť farebný režim">◐</button>
+    </div>
   </header>
 
   <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
@@ -78,6 +81,22 @@
     </main>
   </div>
 
+  <button id="accounts-fab" class="accounts-fab" type="button" title="Otvoriť Účtový rozvrh bez straty postupu (Alt+U)" aria-label="Otvoriť Účtový rozvrh">
+    <span class="mono">Ú</span> Účtový rozvrh
+  </button>
+
+  <div id="accounts-backdrop" class="accounts-backdrop" aria-hidden="true"></div>
+  <aside id="accounts-drawer" class="accounts-drawer" role="dialog" aria-modal="true" aria-labelledby="accounts-drawer-title" aria-hidden="true">
+    <div class="accounts-drawer-head">
+      <div>
+        <div class="brand-kicker">Rýchly tahák bez straty postupu</div>
+        <h2 id="accounts-drawer-title" class="brand-title">Účtový rozvrh</h2>
+      </div>
+      <button id="accounts-drawer-close" class="icon-btn" type="button" aria-label="Zavrieť Účtový rozvrh">✕</button>
+    </div>
+    <div id="accounts-drawer-body" class="accounts-drawer-body"></div>
+  </aside>
+
   <script src="data/accounts.js?v=2"></script>
   <script src="data/modules-1-4.js"></script>
   <script src="data/modules-5-8.js"></script>
@@ -85,6 +104,6 @@
   <script src="data/quizzes.js?v=2"></script>
   <script src="data/student-quizzes.js?v=2"></script>
   <script src="data/flashcards.js?v=2"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

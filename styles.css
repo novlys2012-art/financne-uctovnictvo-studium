@@ -84,6 +84,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .mobile-brand { font-weight: 700; font-size: 1rem; }
+.mobile-actions { display: flex; gap: 0.4rem; align-items: center; }
 
 .sidebar-backdrop {
   display: none;
@@ -703,6 +704,70 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
   margin-bottom: 1rem;
 }
 
+/* Floating Quick Chart of Accounts Drawer */
+.accounts-fab {
+  position: fixed;
+  right: 1.15rem;
+  bottom: 1.15rem;
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.56rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-text);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.24);
+}
+.accounts-fab:hover { filter: brightness(1.07); }
+
+.accounts-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 24, 0.45);
+  z-index: 60;
+}
+.accounts-backdrop.open { display: block; }
+
+.accounts-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(580px, 100vw);
+  height: 100vh;
+  height: 100dvh;
+  z-index: 65;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.18);
+}
+.accounts-drawer.open { transform: translateX(0); }
+
+.accounts-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.05rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.accounts-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem 1rem 1.5rem;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .mobile-topbar { display: flex; }
@@ -715,7 +780,7 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
   }
   .sidebar.open { transform: translateX(0); }
   .sidebar-backdrop.open { display: block; }
-  .main-content { padding: 1rem 1rem 2.5rem; }
+  .main-content { padding: 1rem 1rem 4.5rem; }
 }
 
 @media (max-width: 600px) {
@@ -727,9 +792,10 @@ tr.row-total td { font-weight: 700; background: var(--surface-alt); }
   .flashcard { min-height: 270px; }
   .flashcard-face { padding: 1.15rem; }
   .flashcard-front-text { font-size: 1.15rem; }
+  .accounts-fab { right: 0.85rem; bottom: 0.85rem; padding: 0.48rem 0.82rem; font-size: 0.84rem; }
 }
 
 @media print {
-  .sidebar, .mobile-topbar, .tabs, .exercise-actions { display: none !important; }
+  .sidebar, .mobile-topbar, .tabs, .exercise-actions, .accounts-fab, .accounts-drawer, .accounts-backdrop { display: none !important; }
   .main-content { max-width: 100%; padding: 0; }
 }

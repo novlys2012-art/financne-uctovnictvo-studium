@@ -1220,9 +1220,10 @@
     }
   }
 
-  // ---------- Searchable Chart of Accounts ----------
-  function renderAccountsView(main) {
-    var classOpts = '<option value="all">Všetky účtové triedy (0–7)</option>' +
+  // ---------- Searchable Chart of Accounts (Page & Quick Drawer) ----------
+  function mountAccountsUI(container, isDrawer) {
+    var prefix = isDrawer ? 'drawer-acc-' : 'acc-';
+    var classOpts = '<option value="all">Všetky triedy (0–7)</option>' +
       Object.keys(CLASS_LABELS).map(function (k) {
         return '<option value="' + k + '"' + (accountFilter.classNum === k ? ' selected' : '') + '>' + esc(CLASS_LABELS[k]) + '</option>';
       }).join('');
@@ -1232,25 +1233,18 @@
         return '<option value="' + m.id + '"' + (String(accountFilter.moduleId) === String(m.id) ? ' selected' : '') + '>' + m.id + '. ' + esc(m.shortTitle) + '</option>';
       }).join('');
 
-    main.innerHTML = (
-      '<div class="page-header">' +
-        '<div>' +
-          '<div class="page-kicker">Rýchly prehľad</div>' +
-          '<h2 class="page-title">Účtový rozvrh (Tahák)</h2>' +
-          '<p class="page-subtitle">Všetky účty použité v prednáškach a príkladoch vrátane typu účtu a príslušnosti k modulom.</p>' +
-        '</div>' +
-      '</div>' +
+    container.innerHTML = (
       '<div class="toolbar">' +
-        '<input type="search" id="acc-search" class="control-input" style="flex:1;" placeholder="Hľadať podľa čísla účtu, názvu alebo použitia..." value="' + esc(accountFilter.query) + '" aria-label="Hľadať účet">' +
-        '<select id="acc-class" class="control-select" aria-label="Filter triedy">' + classOpts + '</select>' +
-        '<select id="acc-mod" class="control-select" aria-label="Filter modulu">' + modOpts + '</select>' +
+        '<input type="search" id="' + prefix + 'search" class="control-input" style="flex:1;" placeholder="Hľadať podľa čísla účtu, názvu alebo použitia..." value="' + esc(accountFilter.query) + '" aria-label="Hľadať účet">' +
+        '<select id="' + prefix + 'class" class="control-select" aria-label="Filter triedy">' + classOpts + '</select>' +
+        '<select id="' + prefix + 'mod" class="control-select" aria-label="Filter modulu">' + modOpts + '</select>' +
       '</div>' +
       '<div class="text-muted" style="font-size:0.82rem;margin-bottom:0.45rem;">Legenda typov: <strong>A</strong> Aktívny · <strong>K</strong> Korekčný k A (pasívny zostatok) · <strong>P</strong> Pasívny · <strong>A/P</strong> Aktívny/Pasívny · <strong>N</strong> Nákladový · <strong>V</strong> Výnosový · <strong>U</strong> Uzávierkový</div>' +
-      '<div id="acc-count" class="text-muted" style="margin-bottom:0.5rem;"></div>' +
-      '<div id="acc-table-wrap"></div>'
+      '<div id="' + prefix + 'count" class="text-muted" style="margin-bottom:0.5rem;"></div>' +
+      '<div id="' + prefix + 'table-wrap"></div>'
     );
 
-    function updateAccountsTable() {
+    function updateTable() {
       var q = accountFilter.query.trim().toLowerCase();
       var rows = (DATA.accounts || []).filter(function (a) {
         if (accountFilter.classNum !== 'all' && a.classNum !== accountFilter.classNum) return false;
@@ -1262,44 +1256,103 @@
         return true;
       });
 
-      document.getElementById('acc-count').textContent = 'Zobrazených účtov: ' + rows.length + ' z ' + (DATA.accounts || []).length;
-      document.getElementById('acc-table-wrap').innerHTML =
-        '<div class="table-wrap"><table>' +
-          '<thead><tr><th>Účet</th><th>Názov účtu</th><th>Typ</th><th>Použitie a poznámka</th><th>Moduly</th></tr></thead>' +
-          '<tbody>' +
-            rows.map(function (a) {
-              var tCls = 'type-' + a.type.replace('/', '');
-              var modLinks = a.modules.map(function (mId) {
-                return '<a href="#module-' + mId + '" class="pill" style="margin-right:0.25rem;">M' + mId + '</a>';
-              }).join('');
-              return (
-                '<tr>' +
-                  '<td class="mono"><strong>' + esc(a.code) + '</strong></td>' +
-                  '<td>' + esc(a.name) + '</td>' +
-                  '<td><span class="type-badge ' + tCls + '" title="' + esc(TYPE_LABELS[a.type] || a.type) + '">' + esc(a.type) + '</span></td>' +
-                  '<td>' + esc(a.desc) + '</td>' +
-                  '<td>' + modLinks + '</td>' +
-                '</tr>'
-              );
-            }).join('') +
-          '</tbody>' +
-        '</table></div>';
+      var countEl = document.getElementById(prefix + 'count');
+      var wrapEl = document.getElementById(prefix + 'table-wrap');
+      if (!countEl || !wrapEl) return;
+
+      countEl.textContent = 'Zobrazených účtov: ' + rows.length + ' z ' + (DATA.accounts || []).length;
+
+      if (isDrawer) {
+        wrapEl.innerHTML =
+          '<div class="table-wrap"><table>' +
+            '<thead><tr><th>Účet</th><th>Názov a použitie</th><th>Typ</th></tr></thead>' +
+            '<tbody>' +
+              rows.map(function (a) {
+                var tCls = 'type-' + a.type.replace('/', '');
+                var modBadges = a.modules.map(function (mId) {
+                  return '<span class="pill" style="margin-right:0.2rem;font-size:0.7rem;">M' + mId + '</span>';
+                }).join('');
+                return (
+                  '<tr>' +
+                    '<td class="mono"><strong>' + esc(a.code) + '</strong></td>' +
+                    '<td><div><strong>' + esc(a.name) + '</strong></div><div class="text-muted" style="font-size:0.82rem;margin-top:0.15rem;">' + esc(a.desc) + '</div><div style="margin-top:0.25rem;">' + modBadges + '</div></td>' +
+                    '<td><span class="type-badge ' + tCls + '" title="' + esc(TYPE_LABELS[a.type] || a.type) + '">' + esc(a.type) + '</span></td>' +
+                  '</tr>'
+                );
+              }).join('') +
+            '</tbody>' +
+          '</table></div>';
+      } else {
+        wrapEl.innerHTML =
+          '<div class="table-wrap"><table>' +
+            '<thead><tr><th>Účet</th><th>Názov účtu</th><th>Typ</th><th>Použitie a poznámka</th><th>Moduly</th></tr></thead>' +
+            '<tbody>' +
+              rows.map(function (a) {
+                var tCls = 'type-' + a.type.replace('/', '');
+                var modLinks = a.modules.map(function (mId) {
+                  return '<a href="#module-' + mId + '" class="pill" style="margin-right:0.25rem;">M' + mId + '</a>';
+                }).join('');
+                return (
+                  '<tr>' +
+                    '<td class="mono"><strong>' + esc(a.code) + '</strong></td>' +
+                    '<td>' + esc(a.name) + '</td>' +
+                    '<td><span class="type-badge ' + tCls + '" title="' + esc(TYPE_LABELS[a.type] || a.type) + '">' + esc(a.type) + '</span></td>' +
+                    '<td>' + esc(a.desc) + '</td>' +
+                    '<td>' + modLinks + '</td>' +
+                  '</tr>'
+                );
+              }).join('') +
+            '</tbody>' +
+          '</table></div>';
+      }
     }
 
-    updateAccountsTable();
+    updateTable();
 
-    document.getElementById('acc-search').addEventListener('input', function () {
+    document.getElementById(prefix + 'search').addEventListener('input', function () {
       accountFilter.query = this.value;
-      updateAccountsTable();
+      updateTable();
     });
-    document.getElementById('acc-class').addEventListener('change', function () {
+    document.getElementById(prefix + 'class').addEventListener('change', function () {
       accountFilter.classNum = this.value;
-      updateAccountsTable();
+      updateTable();
     });
-    document.getElementById('acc-mod').addEventListener('change', function () {
+    document.getElementById(prefix + 'mod').addEventListener('change', function () {
       accountFilter.moduleId = this.value;
-      updateAccountsTable();
+      updateTable();
     });
+  }
+
+  function renderAccountsView(main) {
+    main.innerHTML = (
+      '<div class="page-header">' +
+        '<div>' +
+          '<div class="page-kicker">Rýchly prehľad</div>' +
+          '<h2 class="page-title">Účtový rozvrh (Tahák)</h2>' +
+          '<p class="page-subtitle">Všetky účty použité v prednáškach a príkladoch vrátane typu účtu a príslušnosti k modulom.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div id="accounts-page-body"></div>'
+    );
+    mountAccountsUI(document.getElementById('accounts-page-body'), false);
+  }
+
+  function setAccountsDrawerOpen(open) {
+    var drawer = document.getElementById('accounts-drawer');
+    var bd = document.getElementById('accounts-backdrop');
+    var body = document.getElementById('accounts-drawer-body');
+    if (!drawer || !bd || !body) return;
+    if (open) {
+      setDrawerOpen(false);
+      mountAccountsUI(body, true);
+    }
+    drawer.classList.toggle('open', open);
+    bd.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) {
+      var inp = document.getElementById('drawer-acc-search');
+      if (inp) inp.focus();
+    }
   }
 
   // ---------- Router ----------
@@ -1312,6 +1365,9 @@
     var route = getRoute();
     var main = document.getElementById('app-content');
     setDrawerOpen(false);
+    setAccountsDrawerOpen(false);
+    var fab = document.getElementById('accounts-fab');
+    if (fab) fab.classList.toggle('hidden', route === 'accounts');
     renderSidebar(route);
 
     if (route === 'dashboard') {
@@ -1356,6 +1412,9 @@
     ['082', '092', '196', '391'].forEach(function (c) {
       if (!accMap[c] || accMap[c].type !== 'K') errors.push('Contra-asset account ' + c + ' must have type K');
     });
+    if (typeof document !== 'undefined' && (!document.getElementById('accounts-drawer') || !document.getElementById('accounts-fab'))) {
+      errors.push('Missing quick accounts drawer elements');
+    }
     if (modules.length !== 8) errors.push('Expected 8 standard modules, got ' + modules.length);
     for (var i = 0; i < 8; i++) {
       var expectedId = i + 1;
@@ -1456,6 +1515,24 @@
     document.getElementById('sidebar-backdrop').addEventListener('click', function () {
       setDrawerOpen(false);
     });
+    var accFab = document.getElementById('accounts-fab');
+    var accMob = document.getElementById('accounts-toggle-mobile');
+    var accClose = document.getElementById('accounts-drawer-close');
+    var accBd = document.getElementById('accounts-backdrop');
+    if (accFab) accFab.addEventListener('click', function () { setAccountsDrawerOpen(true); });
+    if (accMob) accMob.addEventListener('click', function () { setAccountsDrawerOpen(true); });
+    if (accClose) accClose.addEventListener('click', function () { setAccountsDrawerOpen(false); });
+    if (accBd) accBd.addEventListener('click', function () { setAccountsDrawerOpen(false); });
+
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest('a[href="#accounts"]');
+      if (!link) return;
+      if (getRoute() !== 'accounts') {
+        e.preventDefault();
+        setAccountsDrawerOpen(true);
+      }
+    });
+
     document.getElementById('reset-progress-btn').addEventListener('click', function () {
       if (window.confirm('Naozaj chcete vymazať uložený progres, skóre kvízov a označené kartičky?')) {
         var keepTheme = state.theme;
@@ -1467,6 +1544,21 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        var accDr = document.getElementById('accounts-drawer');
+        if (accDr && accDr.classList.contains('open')) {
+          setAccountsDrawerOpen(false);
+          return;
+        }
+        setDrawerOpen(false);
+        return;
+      }
+      if (e.altKey && e.key && e.key.toLowerCase() === 'u') {
+        e.preventDefault();
+        var dr = document.getElementById('accounts-drawer');
+        if (dr) setAccountsDrawerOpen(!dr.classList.contains('open'));
+        return;
+      }
       if (getRoute() !== 'flashcards') return;
       if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (e.code === 'Space') {
