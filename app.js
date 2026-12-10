@@ -386,10 +386,10 @@
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (state.theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
-      if (metaTheme) metaTheme.setAttribute('content', '#131311');
+      if (metaTheme) metaTheme.setAttribute('content', '#111513');
     } else {
       document.documentElement.removeAttribute('data-theme');
-      if (metaTheme) metaTheme.setAttribute('content', '#F5F2EB');
+      if (metaTheme) metaTheme.setAttribute('content', '#F9FAF9');
     }
   }
 
@@ -425,9 +425,10 @@
       } else if (qScore) {
         badge = '<span class="nav-badge">' + qScore.best + '/' + qScore.total + '</span>';
       }
+      var numLabel = m.id < 10 ? '0' + m.id : String(m.id);
       return (
         '<a href="#module-' + m.id + '" class="nav-link" data-route="module-' + m.id + '">' +
-          '<span class="nav-num">' + m.id + '</span>' +
+          '<span class="nav-num">' + numLabel + '</span>' +
           '<span class="nav-label">' + esc(m.shortTitle) + '</span>' +
           badge +
         '</a>'
@@ -634,9 +635,9 @@
             (ex.description ? '<p class="exercise-desc">' + esc(ex.description) + '</p>' : '') +
           '</div>' +
           '<div class="exercise-actions">' +
-            '<button type="button" class="btn btn-primary btn-sm" data-act="check-all">Skontrolovať zadané</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-act="check-all">Skontrolovať</button>' +
             '<button type="button" class="btn btn-sm" data-act="reveal-all">Odkryť všetko</button>' +
-            '<button type="button" class="btn btn-sm btn-ghost" data-act="reset-all">Skryť a zopakovať</button>' +
+            '<button type="button" class="btn btn-sm btn-ghost" data-act="reset-all">Zopakovať</button>' +
           '</div>' +
         '</div>' +
         '<div class="table-wrap"><table>' +
@@ -1069,60 +1070,59 @@
   function renderDashboard(main) {
     var mods = getAllModulesMeta();
     var doneCount = state.completedModules.length;
-    var pct = Math.round((doneCount / 9) * 100);
     var totalQuizzes = (DATA.quizzes || []).length;
+    var totalStudent = (DATA.studentQuizzes || []).length;
     var totalCards = (DATA.flashcards || []).length;
     var knownCount = state.knownCards.length;
 
-    var cardsHtml = mods.map(function (m) {
+    var rowsHtml = mods.map(function (m) {
       var done = state.completedModules.indexOf(m.id) !== -1;
       var qs = state.quizBestScores[m.id];
-      var qText = qs ? ('Kvíz: ' + qs.best + '/' + qs.total) : 'Kvíz: zatiaľ neabsolvovaný';
       var numLabel = m.id < 10 ? '0' + m.id : String(m.id);
-      var cardCls = 'module-card' + (done ? ' is-done' : '') + (m.id === 9 ? ' module-card--capstone' : '');
+      var cleanTitle = m.title.replace(/^\d+\.\s*/, '');
+      var rowCls = 'module-row' + (done ? ' is-done' : '') + (m.id === 9 ? ' module-row--capstone' : '');
+      var statusHtml = '';
+      if (done) {
+        statusHtml = '<span class="pill pill-ok">' + svgIcon('check') + ' Splnené</span>';
+      } else if (qs) {
+        statusHtml = '<span class="module-score mono">' + qs.best + '/' + qs.total + '</span>';
+      } else if (m.id === 9) {
+        statusHtml = '<span class="pill pill-primary">Súhrn</span>';
+      }
       return (
-        '<div class="' + cardCls + '">' +
-          '<div>' +
-            '<div class="module-card-top">' +
-              '<span class="module-index">Modul ' + numLabel + (m.id === 9 ? ' · Súhrn' : '') + '</span>' +
-              (done ? '<span class="pill pill-ok">' + svgIcon('check') + ' Splnené</span>' : '') +
-            '</div>' +
-            '<h3 class="module-card-title">' + esc(m.title) + '</h3>' +
-            '<p class="module-card-desc">' + esc(m.subtitle) + '</p>' +
-          '</div>' +
-          '<div class="module-card-foot">' +
-            '<span class="module-quiz-meta">' + esc(qText) + '</span>' +
-            '<a href="#module-' + m.id + '" class="btn btn-primary btn-sm">Študovať ' + svgIcon('arrow-right') + '</a>' +
-          '</div>' +
-        '</div>'
+        '<a href="#module-' + m.id + '" class="' + rowCls + '">' +
+          '<span class="module-index mono">' + numLabel + '</span>' +
+          '<span class="module-row-main">' +
+            '<span class="module-row-title">' + esc(cleanTitle) + '</span>' +
+            '<span class="module-row-desc">' + esc(m.subtitle) + '</span>' +
+          '</span>' +
+          '<span class="module-row-aside">' +
+            statusHtml +
+            '<span class="module-row-arrow" aria-hidden="true">' + svgIcon('arrow-right') + '</span>' +
+          '</span>' +
+        '</a>'
       );
     }).join('');
 
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<h2 class="page-title">Finančné účtovníctvo (podvojné účtovníctvo SK)</h2>' +
-          '<p class="page-subtitle">Kompletné poznámky, porovnávacie tabuľky, predkontácie, trenažér príkladov, AGROFARMA a kvízy spracované výhradne podľa podkladov.</p>' +
+          '<h2 class="page-title">Finančné účtovníctvo</h2>' +
+          '<p class="page-subtitle">Podvojné účtovníctvo SK · 9 modulov, príklad AGROFARMA, trenažér a skúškové kvízy.</p>' +
         '</div>' +
         '<div class="exercise-actions">' +
           '<a href="#exam" class="btn btn-primary">Súhrnný skúškový test</a>' +
-          '<a href="#student-quiz" class="btn">Študentské otázky (' + (DATA.studentQuizzes || []).length + ')</a>' +
-          '<a href="#accounts" class="btn">Účtový rozvrh</a>' +
         '</div>' +
       '</div>' +
 
-      '<div class="ledger-summary">' +
-        '<div class="ledger-summary-grid">' +
-          '<div class="ledger-stat ledger-stat--primary"><div class="ledger-stat-label">Splnené moduly</div><div class="ledger-stat-value">' + doneCount + ' / 9</div></div>' +
-          '<div class="ledger-stat"><div class="ledger-stat-label">Skúškové otázky</div><div class="ledger-stat-value">' + totalQuizzes + '</div></div>' +
-          '<div class="ledger-stat"><div class="ledger-stat-label">Študentské otázky</div><div class="ledger-stat-value">' + (DATA.studentQuizzes || []).length + '</div></div>' +
-          '<div class="ledger-stat"><div class="ledger-stat-label">Zvládnuté kartičky</div><div class="ledger-stat-value">' + knownCount + ' / ' + totalCards + '</div></div>' +
-          '<div class="ledger-stat"><div class="ledger-stat-label">Skúškový test</div><div class="ledger-stat-value">' + (state.examBestScore ? (state.examBestScore.best + '/' + state.examBestScore.total) : '—') + '</div></div>' +
-        '</div>' +
-        '<div class="ledger-summary-track" aria-hidden="true"><div class="ledger-summary-fill" style="width: ' + pct + '%;"></div></div>' +
+      '<div class="ledger-strip" aria-label="Prehľad postupu">' +
+        '<div class="ledger-strip-item"><span class="ledger-strip-label">Moduly</span><strong class="mono">' + doneCount + ' / 9</strong></div>' +
+        '<div class="ledger-strip-item"><span class="ledger-strip-label">Kartičky</span><strong class="mono">' + knownCount + ' / ' + totalCards + '</strong></div>' +
+        '<div class="ledger-strip-item"><span class="ledger-strip-label">Banka otázok</span><strong class="mono">' + (totalQuizzes + totalStudent) + '</strong></div>' +
+        '<div class="ledger-strip-item"><span class="ledger-strip-label">Skúškový test</span><strong class="mono">' + (state.examBestScore ? (state.examBestScore.best + '/' + state.examBestScore.total) : '—') + '</strong></div>' +
       '</div>' +
 
-      '<div class="module-grid">' + cardsHtml + '</div>'
+      '<div class="module-list">' + rowsHtml + '</div>'
     );
   }
 
@@ -1134,13 +1134,13 @@
     var bodyHtml = '';
     if (tab === 'summary') {
       var objHtml = mod.objectives && mod.objectives.length
-        ? '<div class="card section-block"><h3 class="card-title">Čo musíte ovládať na skúšku</h3><ul>' +
+        ? '<section class="objectives-block"><h3 class="section-title">Čo musíte ovládať na skúšku</h3><ul>' +
             mod.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') +
-          '</ul></div>'
+          '</ul></section>'
         : '';
       bodyHtml = objHtml + mod.sections.map(renderSection).join('');
     } else if (tab === 'training') {
-      bodyHtml = '<p class="trainer-intro">Stĺpce <strong>Suma</strong>, <strong>MD</strong> a <strong>D</strong> sú skryté. Zadajte riešenie a kliknite na <em>Skontrolovať zadané</em> alebo si príklad odkryte po riadkoch.</p>' +
+      bodyHtml = '<p class="trainer-intro">Zadajte <strong>Sumu</strong>, <strong>MD</strong> a <strong>D</strong>, potom kliknite na <em>Skontrolovať</em> alebo odkrývajte po riadkoch.</p>' +
         mod.exercises.map(function (ex) { return renderTrainerHTML(ex, false); }).join('');
     } else if (tab === 'quiz') {
       bodyHtml = renderQuizSection(modQuestions, { title: 'Kvíz k téme: ' + mod.shortTitle });
@@ -1215,9 +1215,9 @@
             '<tr class="row-total"><td colspan="2">Súčet pasív 701</td><td class="mono text-right">' + fmtEur(sumP) + '</td></tr>' +
           '</tbody></table></div>' +
         '</div>' +
-        '<div class="card"><h4 class="card-title">Otvárací zápis v denníku (prípad 0)</h4>' +
-          '<p class="opening-entry-meta mono">' + esc(af.openingRow.doc) + ' | ' + esc(af.openingRow.text) + ' | <strong>Suma: ' + fmtRawAmount(af.openingRow.amount) + '</strong> | MD: ' + esc(af.openingRow.md) + ' | D: ' + esc(af.openingRow.d) + '</p>' +
-        '</div>';
+        '<section class="opening-note"><h4 class="card-title">Otvárací zápis v denníku (prípad 0)</h4>' +
+          '<p class="opening-entry-meta mono">' + esc(af.openingRow.doc) + ' · ' + esc(af.openingRow.text) + ' · <strong>Suma: ' + fmtRawAmount(af.openingRow.amount) + '</strong> · MD: ' + esc(af.openingRow.md) + ' · D: ' + esc(af.openingRow.d) + '</p>' +
+        '</section>';
     } else if (tab === 'journal') {
       var trainerObj = {
         id: 'af-journal',
@@ -1586,12 +1586,11 @@
 
     var fcPct = list.length ? Math.round(((flashState.index + 1) / list.length) * 100) : 0;
     var stageHtml = card ? (
-      '<div class="fc-meta">Kartička <strong class="mono">' + (flashState.index + 1) + ' / ' + list.length + '</strong> · Modul ' + card.moduleId + ' · ' + (card.category === 'ucet' ? 'Účet' : 'Definícia') + (isKnown ? ' · <span class="fc-known-tag">Zvládnutá</span>' : '') + '</div>' +
+      '<div class="fc-meta"><strong class="mono">' + (flashState.index + 1) + ' / ' + list.length + '</strong> · Modul ' + card.moduleId + ' · ' + (card.category === 'ucet' ? 'Účet' : 'Definícia') + (isKnown ? ' · <span class="fc-known-tag">Zvládnutá</span>' : '') + '</div>' +
       '<div class="fc-progress-wrap"><div class="fc-progress-track" aria-hidden="true"><div class="fc-progress-fill" style="width:' + fcPct + '%;"></div></div></div>' +
       '<div class="flashcard-stage">' +
         '<div id="flashcard-el" class="flashcard ' + (flashState.flipped ? 'is-flipped' : '') + '" role="button" tabindex="0" aria-label="Otočiť kartičku">' +
           '<div class="flashcard-face">' +
-            '<span class="pill">' + (card.category === 'ucet' ? 'Účet · Modul ' + card.moduleId : 'Definícia · Modul ' + card.moduleId) + '</span>' +
             '<div class="flashcard-front-text' + (card.category === 'ucet' ? ' mono' : '') + '">' + esc(card.front) + '</div>' +
           '</div>' +
           '<div class="flashcard-face flashcard-back">' +
@@ -1706,13 +1705,18 @@
         return '<option value="' + m.id + '"' + (String(accountFilter.moduleId) === String(m.id) ? ' selected' : '') + '>' + m.id + '. ' + esc(m.shortTitle) + '</option>';
       }).join('');
 
+    var legendText = '<strong>A</strong> Aktívny · <strong>K</strong> Korekčný k A · <strong>P</strong> Pasívny · <strong>A/P</strong> Aktívny/Pasívny · <strong>N</strong> Nákladový · <strong>V</strong> Výnosový · <strong>U</strong> Uzávierkový';
+    var legendHtml = isDrawer
+      ? '<details class="legend-disclosure"><summary>Legenda typov účtov</summary><div class="accounts-legend">' + legendText + '</div></details>'
+      : '<div class="accounts-legend">' + legendText + '</div>';
+
     container.innerHTML = (
       '<div class="toolbar">' +
         '<input type="search" id="' + prefix + 'search" class="control-input toolbar-search" placeholder="Hľadať podľa čísla účtu, názvu alebo použitia..." value="' + esc(accountFilter.query) + '" aria-label="Hľadať účet">' +
         '<select id="' + prefix + 'class" class="control-select" aria-label="Filter triedy">' + classOpts + '</select>' +
         '<select id="' + prefix + 'mod" class="control-select" aria-label="Filter modulu">' + modOpts + '</select>' +
       '</div>' +
-      '<div class="accounts-legend">Legenda typov: <strong>A</strong> Aktívny · <strong>K</strong> Korekčný k A (pasívny zostatok) · <strong>P</strong> Pasívny · <strong>A/P</strong> Aktívny/Pasívny · <strong>N</strong> Nákladový · <strong>V</strong> Výnosový · <strong>U</strong> Uzávierkový</div>' +
+      legendHtml +
       '<div id="' + prefix + 'count" class="accounts-count"></div>' +
       '<div id="' + prefix + 'table-wrap"></div>'
     );
