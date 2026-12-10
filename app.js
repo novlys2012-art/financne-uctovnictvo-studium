@@ -39,9 +39,12 @@
     examBestScore: null,
     studentQuizBest: null,
     knownCards: [],
-    theme: 'light'
+    theme: 'light',
+    trainerDrafts: {},
+    quizProgress: {}
   };
 
+  var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
   var state = loadState();
   var activeTabs = {}; // moduleId -> tabKey
   var flashState = { moduleId: 'all', category: 'all', onlyUnknown: false, index: 0, flipped: false };
@@ -50,19 +53,131 @@
   var studentQuizState = { topic: 'all', mode: 'all-seq', query: '', questions: [] };
 
   // ---------- Persistence & Utilities ----------
+  function isPlainObj(val) {
+    return Boolean(val && typeof val === 'object' && !Array.isArray(val));
+  }
+
+  function isSafeKey(k) {
+    return typeof k === 'string' && k !== '' && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+  }
+
+  function normalizeScore(val) {
+    if (!isPlainObj(val)) return null;
+    var best = Number(val.best);
+    var total = Number(val.total);
+    if (!isFinite(best) || !isFinite(total)) return null;
+    best = Math.floor(best);
+    total = Math.floor(total);
+    if (total <= 0 || best < 0 || best > total) return null;
+    return { best: best, total: total };
+  }
+
+  function normalizeState(parsed) {
+    var base = cloneDefault();
+    if (!isPlainObj(parsed)) return base;
+
+    if (Array.isArray(parsed.completedModules)) {
+      var seenMod = {};
+      for (var i = 0; i < parsed.completedModules.length; i++) {
+        var mId = Number(parsed.completedModules[i]);
+        if (mId >= 1 && mId <= 9 && Math.floor(mId) === mId && !seenMod[mId]) {
+          seenMod[mId] = true;
+          base.completedModules.push(mId);
+        }
+      }
+    }
+
+    if (isPlainObj(parsed.quizBestScores)) {
+      Object.keys(parsed.quizBestScores).forEach(function (k) {
+        if (!isSafeKey(k)) return;
+        var sc = normalizeScore(parsed.quizBestScores[k]);
+        if (sc) base.quizBestScores[k] = sc;
+      });
+    }
+
+    base.examBestScore = normalizeScore(parsed.examBestScore);
+    base.studentQuizBest = normalizeScore(parsed.studentQuizBest);
+
+    if (Array.isArray(parsed.knownCards)) {
+      var seenCard = {};
+      for (var c = 0; c < parsed.knownCards.length; c++) {
+        var cid = parsed.knownCards[c];
+        if (typeof cid === 'string' && cid && !seenCard[cid]) {
+          seenCard[cid] = true;
+          base.knownCards.push(cid);
+        }
+      }
+    }
+
+    base.theme = parsed.theme === 'dark' ? 'dark' : 'light';
+
+    if (isPlainObj(parsed.trainerDrafts)) {
+      Object.keys(parsed.trainerDrafts).forEach(function (tId) {
+        if (!isSafeKey(tId) || !isPlainObj(parsed.trainerDrafts[tId])) return;
+        var cleanRows = {};
+        var hasRow = false;
+        Object.keys(parsed.trainerDrafts[tId]).forEach(function (rKey) {
+          if (!/^\d+$/.test(rKey)) return;
+          var rawRow = parsed.trainerDrafts[tId][rKey];
+          if (!isPlainObj(rawRow)) return;
+          var cleanRow = {};
+          if (typeof rawRow.amount === 'string' && rawRow.amount !== '') cleanRow.amount = rawRow.amount;
+          if (typeof rawRow.md === 'string' && rawRow.md !== '') cleanRow.md = rawRow.md;
+          if (typeof rawRow.d === 'string' && rawRow.d !== '') cleanRow.d = rawRow.d;
+          if (rawRow.status === 'checked' || rawRow.status === 'revealed') cleanRow.status = rawRow.status;
+          if (Object.keys(cleanRow).length > 0) {
+            cleanRows[rKey] = cleanRow;
+            hasRow = true;
+          }
+        });
+        if (hasRow) base.trainerDrafts[tId] = cleanRows;
+      });
+    }
+
+    if (isPlainObj(parsed.quizProgress)) {
+      Object.keys(parsed.quizProgress).forEach(function (sKey) {
+        if (!isSafeKey(sKey) || !isPlainObj(parsed.quizProgress[sKey])) return;
+        var rawSess = parsed.quizProgress[sKey];
+        var cleanAnswers = {};
+        var answerCount = 0;
+        if (isPlainObj(rawSess.answers)) {
+          Object.keys(rawSess.answers).forEach(function (qId) {
+            if (!isSafeKey(qId)) return;
+            var idx = Number(rawSess.answers[qId]);
+            if (isFinite(idx) && idx >= 0 && Math.floor(idx) === idx) {
+              cleanAnswers[qId] = idx;
+              answerCount++;
+            }
+          });
+        }
+        if (answerCount === 0) return;
+        var cleanSess = { answers: cleanAnswers };
+        if (Array.isArray(rawSess.questionIds)) {
+          cleanSess.questionIds = rawSess.questionIds.filter(function (id) {
+            return typeof id === 'string' && id !== '';
+          });
+        }
+        if (rawSess.count === 'all' || rawSess.count === 25 || rawSess.count === 45 || rawSess.count === '25' || rawSess.count === '45') {
+          cleanSess.count = rawSess.count;
+        }
+        if (typeof rawSess.moduleFilter === 'string' || typeof rawSess.moduleFilter === 'number') {
+          cleanSess.moduleFilter = String(rawSess.moduleFilter);
+        }
+        if (typeof rawSess.topic === 'string') cleanSess.topic = rawSess.topic;
+        if (typeof rawSess.mode === 'string') cleanSess.mode = rawSess.mode;
+        if (typeof rawSess.query === 'string') cleanSess.query = rawSess.query;
+        base.quizProgress[sKey] = cleanSess;
+      });
+    }
+
+    return base;
+  }
+
   function loadState() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return cloneDefault();
-      var parsed = JSON.parse(raw);
-      return {
-        completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
-        quizBestScores: parsed.quizBestScores && typeof parsed.quizBestScores === 'object' ? parsed.quizBestScores : {},
-        examBestScore: parsed.examBestScore || null,
-        studentQuizBest: parsed.studentQuizBest || null,
-        knownCards: Array.isArray(parsed.knownCards) ? parsed.knownCards : [],
-        theme: parsed.theme === 'dark' ? 'dark' : 'light'
-      };
+      return normalizeState(JSON.parse(raw));
     } catch (e) {
       return cloneDefault();
     }
@@ -72,12 +187,136 @@
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
 
-  function saveState() {
+  function hasAnyProgress(st) {
+    if (!st) return false;
+    return st.completedModules.length > 0 ||
+      st.knownCards.length > 0 ||
+      Boolean(st.examBestScore) ||
+      Boolean(st.studentQuizBest) ||
+      Object.keys(st.quizBestScores).length > 0 ||
+      Object.keys(st.trainerDrafts).length > 0 ||
+      Object.keys(st.quizProgress).length > 0;
+  }
+
+  function setProgressStatus(msg, kind) {
+    var el = document.getElementById('progress-status');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('is-ok', 'is-error');
+    if (kind === 'ok') el.classList.add('is-ok');
+    else if (kind === 'error') el.classList.add('is-error');
+  }
+
+  function formatNowTime() {
+    var now = new Date();
+    var hh = String(now.getHours());
+    var mm = String(now.getMinutes());
+    return (hh.length < 2 ? '0' + hh : hh) + ':' + (mm.length < 2 ? '0' + mm : mm);
+  }
+
+  function saveState(silent) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!silent) setProgressStatus('Uložené · ' + formatNowTime(), 'ok');
+      return true;
     } catch (e) {
-      // Ignore storage quota / private mode restriction
+      setProgressStatus('Lokálne ukladanie nedostupné – použite Uložiť progres', 'error');
+      return false;
     }
+  }
+
+  function buildExportPayload(targetState) {
+    return {
+      app: 'fu_studium',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state: targetState || state
+    };
+  }
+
+  function parseImportedProgress(rawText) {
+    if (typeof rawText !== 'string' || rawText.length === 0) {
+      return { ok: false, error: 'Súbor je prázdny.' };
+    }
+    if (rawText.length > MAX_IMPORT_BYTES) {
+      return { ok: false, error: 'Súbor je príliš veľký (max. 2 MB).' };
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      return { ok: false, error: 'Neplatný JSON formát súboru.' };
+    }
+    if (!isPlainObj(parsed)) {
+      return { ok: false, error: 'Súbor neobsahuje platný progres pre túto aplikáciu.' };
+    }
+    var candidate = null;
+    if (parsed.app === 'fu_studium' && isPlainObj(parsed.state)) {
+      candidate = parsed.state;
+    } else {
+      var knownKeys = ['completedModules', 'quizBestScores', 'examBestScore', 'studentQuizBest', 'knownCards', 'trainerDrafts', 'quizProgress'];
+      for (var i = 0; i < knownKeys.length; i++) {
+        if (Object.prototype.hasOwnProperty.call(parsed, knownKeys[i])) {
+          candidate = parsed;
+          break;
+        }
+      }
+    }
+    if (!candidate) {
+      return { ok: false, error: 'Súbor neobsahuje platný progres pre túto aplikáciu.' };
+    }
+    return { ok: true, state: normalizeState(candidate) };
+  }
+
+  function exportProgress() {
+    var payload = JSON.stringify(buildExportPayload(state), null, 2);
+    var blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var today = new Date().toISOString().slice(0, 10);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'financne-uctovnictvo-progres-' + today + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setProgressStatus('Progres uložený do súboru', 'ok');
+  }
+
+  function resetInMemoryQuizSessions() {
+    examState = { count: 25, moduleFilter: 'all', questions: [] };
+    studentQuizState = { topic: 'all', mode: 'all-seq', query: '', questions: [] };
+  }
+
+  function importProgressFile(file) {
+    if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      setProgressStatus('Súbor je príliš veľký (max. 2 MB).', 'error');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var res = parseImportedProgress(String(reader.result || ''));
+      if (!res.ok) {
+        setProgressStatus(res.error, 'error');
+        return;
+      }
+      if (hasAnyProgress(state) && !window.confirm('Naozaj chcete nahradiť aktuálny progres dátami zo súboru?')) {
+        return;
+      }
+      state = res.state;
+      resetInMemoryQuizSessions();
+      var savedLocally = saveState(true);
+      applyTheme();
+      renderRoute();
+      if (savedLocally) {
+        setProgressStatus('Progres načítaný zo súboru', 'ok');
+      }
+    };
+    reader.onerror = function () {
+      setProgressStatus('Nepodarilo sa prečítať súbor.', 'error');
+    };
+    reader.readAsText(file, 'utf-8');
   }
 
   function esc(val) {
@@ -130,19 +369,37 @@
     return null;
   }
 
-  // ---------- Theme & Mobile Drawer ----------
+  // ---------- Icons, Theme & Mobile Drawer ----------
+  function svgIcon(name) {
+    var base = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    if (name === 'check') return base + '<polyline points="20 6 9 17 4 12"/></svg>';
+    if (name === 'arrow-right') return base + '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+    if (name === 'arrow-left') return base + '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+    if (name === 'help') return base + '<circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    if (name === 'flip') return base + '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+    if (name === 'warning') return base + '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    if (name === 'danger') return base + '<circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    return base + '<circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+  }
+
   function applyTheme() {
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (state.theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
+      if (metaTheme) metaTheme.setAttribute('content', '#131311');
     } else {
       document.documentElement.removeAttribute('data-theme');
+      if (metaTheme) metaTheme.setAttribute('content', '#F5F2EB');
     }
   }
 
   function toggleTheme() {
+    document.documentElement.classList.add('theme-switching');
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
     saveState();
     applyTheme();
+    void document.documentElement.offsetHeight;
+    document.documentElement.classList.remove('theme-switching');
   }
 
   function setDrawerOpen(open) {
@@ -164,7 +421,7 @@
       var qScore = state.quizBestScores[m.id];
       var badge = '';
       if (done) {
-        badge = '<span class="nav-badge" title="Modul splnený">✓</span>';
+        badge = '<span class="nav-badge" title="Modul splnený">' + svgIcon('check') + '</span>';
       } else if (qScore) {
         badge = '<span class="nav-badge">' + qScore.best + '/' + qScore.total + '</span>';
       }
@@ -258,8 +515,9 @@
     } else if (sec.type === 'journal') {
       html += renderJournalTable(sec.rows);
     } else if (sec.type === 'note') {
-      var cls = 'callout-' + (sec.callout || 'info');
-      html += '<div class="callout ' + cls + '">' + esc(sec.text) + '</div>';
+      var kind = sec.callout || 'info';
+      var cls = 'callout-' + kind;
+      html += '<div class="callout ' + cls + '">' + svgIcon(kind) + '<div class="callout-body">' + esc(sec.text) + '</div></div>';
     }
     html += '</section>';
     return html;
@@ -361,7 +619,7 @@
           '<td>' +
             '<div class="exercise-actions">' +
               '<button type="button" class="btn btn-sm" data-act="reveal-row">Odkryť</button>' +
-              (r.hint ? '<button type="button" class="btn btn-sm btn-ghost" data-act="toggle-hint">?</button>' : '') +
+              (r.hint ? '<button type="button" class="btn btn-sm btn-ghost" data-act="toggle-hint" aria-label="Zobraziť postup výpočtu" title="Postup výpočtu">' + svgIcon('help') + '</button>' : '') +
             '</div>' +
           '</td>' +
         '</tr>'
@@ -373,7 +631,7 @@
         '<div class="exercise-head">' +
           '<div>' +
             '<h4 class="card-title">' + esc(ex.title) + '</h4>' +
-            (ex.description ? '<p class="text-muted" style="margin:0;">' + esc(ex.description) + '</p>' : '') +
+            (ex.description ? '<p class="exercise-desc">' + esc(ex.description) + '</p>' : '') +
           '</div>' +
           '<div class="exercise-actions">' +
             '<button type="button" class="btn btn-primary btn-sm" data-act="check-all">Skontrolovať zadané</button>' +
@@ -390,10 +648,71 @@
     );
   }
 
+  function writeTrainerRowDraft(trainerId, row, status) {
+    if (!trainerId || !row) return;
+    var rKey = row.getAttribute('data-row-idx');
+    if (rKey == null) return;
+    var entry = {};
+    var inputs = row.querySelectorAll('.train-input');
+    for (var i = 0; i < inputs.length; i++) {
+      var field = inputs[i].getAttribute('data-field');
+      if (inputs[i].value !== '') entry[field] = inputs[i].value;
+    }
+    if (status === 'checked' || status === 'revealed') entry.status = status;
+
+    if (Object.keys(entry).length === 0) {
+      if (state.trainerDrafts[trainerId]) {
+        delete state.trainerDrafts[trainerId][rKey];
+        if (Object.keys(state.trainerDrafts[trainerId]).length === 0) {
+          delete state.trainerDrafts[trainerId];
+        }
+      }
+      return;
+    }
+    if (!state.trainerDrafts[trainerId]) state.trainerDrafts[trainerId] = {};
+    state.trainerDrafts[trainerId][rKey] = entry;
+  }
+
+  function restoreTrainerBox(box) {
+    var trainerId = box.getAttribute('data-trainer-id');
+    var saved = trainerId && state.trainerDrafts[trainerId];
+    if (!saved) return;
+    var rows = box.querySelectorAll('.trainer-row');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var rd = saved[row.getAttribute('data-row-idx')];
+      if (!rd) continue;
+      var inputs = row.querySelectorAll('.train-input');
+      for (var j = 0; j < inputs.length; j++) {
+        var f = inputs[j].getAttribute('data-field');
+        if (typeof rd[f] === 'string') inputs[j].value = rd[f];
+      }
+      if (rd.status === 'revealed') {
+        revealTrainerRow(row, true);
+      } else if (rd.status === 'checked') {
+        checkTrainerRow(row, true);
+      }
+    }
+  }
+
   function bindTrainers(root) {
     var boxes = root.querySelectorAll('.exercise-box');
     for (var i = 0; i < boxes.length; i++) {
       (function (box) {
+        var trainerId = box.getAttribute('data-trainer-id');
+        restoreTrainerBox(box);
+
+        box.addEventListener('input', function (e) {
+          if (!e.target || !e.target.classList.contains('train-input')) return;
+          e.target.classList.remove('is-correct', 'is-wrong');
+          var row = e.target.closest('.trainer-row');
+          if (!row) return;
+          var fb = row.querySelector('[data-row-feedback]');
+          if (fb) fb.classList.add('hidden');
+          writeTrainerRowDraft(trainerId, row, null);
+          saveState();
+        });
+
         box.addEventListener('click', function (e) {
           var btn = e.target.closest('button[data-act]');
           if (!btn) return;
@@ -407,13 +726,20 @@
           }
 
           if (act === 'reveal-row') {
-            revealTrainerRow(btn.closest('.trainer-row'));
+            var revRow = btn.closest('.trainer-row');
+            revealTrainerRow(revRow, true);
+            writeTrainerRowDraft(trainerId, revRow, 'revealed');
+            saveState();
             return;
           }
 
           if (act === 'reveal-all') {
             var rows = box.querySelectorAll('.trainer-row');
-            for (var r = 0; r < rows.length; r++) revealTrainerRow(rows[r]);
+            for (var r = 0; r < rows.length; r++) {
+              revealTrainerRow(rows[r], true);
+              writeTrainerRowDraft(trainerId, rows[r], 'revealed');
+            }
+            saveState();
             showTrainerSummary(box, 'Všetky riešenia a postupy výpočtu boli odkryté.', false);
             return;
           }
@@ -428,6 +754,10 @@
             for (var h = 0; h < hints.length; h++) hints[h].classList.add('hidden');
             var sum = box.querySelector('[data-trainer-summary]');
             if (sum) sum.classList.add('hidden');
+            if (trainerId && state.trainerDrafts[trainerId]) {
+              delete state.trainerDrafts[trainerId];
+              saveState();
+            }
             return;
           }
 
@@ -440,14 +770,18 @@
           if (e.key === 'Enter' && e.target && e.target.classList.contains('train-input')) {
             e.preventDefault();
             var row = e.target.closest('.trainer-row');
-            if (row) checkTrainerRow(row);
+            if (row) {
+              checkTrainerRow(row, true);
+              writeTrainerRowDraft(trainerId, row, 'checked');
+              saveState();
+            }
           }
         });
       })(boxes[i]);
     }
   }
 
-  function revealTrainerRow(row) {
+  function revealTrainerRow(row, skipSave) {
     var inputs = row.querySelectorAll('.train-input');
     for (var i = 0; i < inputs.length; i++) {
       var exp = inputs[i].getAttribute('data-expected');
@@ -459,9 +793,16 @@
     if (hb) hb.classList.remove('hidden');
     var fb = row.querySelector('[data-row-feedback]');
     if (fb) fb.classList.add('hidden');
+    if (!skipSave) {
+      var box = row.closest('.exercise-box');
+      if (box) {
+        writeTrainerRowDraft(box.getAttribute('data-trainer-id'), row, 'revealed');
+        saveState();
+      }
+    }
   }
 
-  function checkTrainerRow(row) {
+  function checkTrainerRow(row, skipSave) {
     var inputs = row.querySelectorAll('.train-input');
     var rowOk = true;
     var expectedParts = [];
@@ -489,10 +830,18 @@
         fb.classList.add('feedback-wrong');
       }
     }
+    if (!skipSave) {
+      var box = row.closest('.exercise-box');
+      if (box) {
+        writeTrainerRowDraft(box.getAttribute('data-trainer-id'), row, 'checked');
+        saveState();
+      }
+    }
     return rowOk;
   }
 
   function checkTrainerAll(box) {
+    var trainerId = box.getAttribute('data-trainer-id');
     var rows = box.querySelectorAll('.trainer-row');
     var okRows = 0;
     var filledRows = 0;
@@ -510,15 +859,18 @@
         for (var c = 0; c < inputs.length; c++) inputs[c].classList.remove('is-correct', 'is-wrong');
         var emptyFb = row.querySelector('[data-row-feedback]');
         if (emptyFb) emptyFb.classList.add('hidden');
+        writeTrainerRowDraft(trainerId, row, null);
         continue;
       }
       filledRows++;
-      if (checkTrainerRow(row)) okRows++;
+      if (checkTrainerRow(row, true)) okRows++;
+      writeTrainerRowDraft(trainerId, row, 'checked');
     }
     if (filledRows === 0) {
       showTrainerSummary(box, 'Najprv vyplňte aspoň jeden riadok alebo použite tlačidlo Odkryť.', false);
       return;
     }
+    saveState();
     var unfilled = rows.length - filledRows;
     var msg = 'Skontrolovaných vyplnených riadkov: ' + okRows + ' / ' + filledRows + ' správne' +
       (unfilled > 0 ? ' (nevyplnených: ' + unfilled + ').' : '.');
@@ -538,9 +890,40 @@
   }
 
   // ---------- Shared Quiz Engine ----------
+  function recordQuizAnswer(sessionKey, qId, origIdx, sessionMeta) {
+    var existing = state.quizProgress[sessionKey];
+    var sess = existing ? existing : { answers: {} };
+    if (!sess.answers) sess.answers = {};
+    if (sessionMeta) {
+      Object.keys(sessionMeta).forEach(function (k) {
+        sess[k] = sessionMeta[k];
+      });
+    }
+    sess.answers[qId] = origIdx;
+    state.quizProgress[sessionKey] = sess;
+    saveState();
+  }
+
+  function clearQuizProgress(sessionKey) {
+    if (state.quizProgress[sessionKey]) {
+      delete state.quizProgress[sessionKey];
+      saveState();
+    }
+  }
+
+  function rebuildQuestionsByIds(pool, ids) {
+    var byId = {};
+    for (var i = 0; i < pool.length; i++) byId[pool[i].id] = pool[i];
+    var out = [];
+    for (var j = 0; j < ids.length; j++) {
+      if (byId[ids[j]]) out.push(byId[ids[j]]);
+    }
+    return out;
+  }
+
   function prepareQuizOptions(q) {
     var entries = q.options.map(function (opt, oIdx) {
-      return { text: opt, isCorrect: oIdx === q.correct };
+      return { text: opt, origIdx: oIdx, isCorrect: oIdx === q.correct };
     });
     if (!q.author) {
       entries = shuffleArray(entries);
@@ -557,7 +940,7 @@
 
   function renderQuizSection(questions, opts) {
     if (!questions.length) {
-      return '<div class="callout callout-info">Pre túto časť zatiaľ nie sú k dispozícii žiadne otázky.</div>';
+      return '<div class="callout callout-info">' + svgIcon('info') + '<div class="callout-body">Pre túto časť zatiaľ nie sú k dispozícii žiadne otázky.</div></div>';
     }
     var typeNames = { teoria: 'Teória', predkontacia: 'Predkontácia', vypocet: 'Výpočet' };
     var cards = questions.map(function (q, idx) {
@@ -571,7 +954,7 @@
       var expTitle = q.author ? 'Zdôvodnenie:' : 'Vysvetlenie:';
       var expBody = q.explanation ? esc(q.explanation) : 'Bez zdôvodnenia v zdrojovom CSV.';
       var noteHtml = q.note
-        ? '<div style="margin-top:0.35rem;color:var(--warn);"><strong>Poznámka:</strong> ' + esc(q.note) + '</div>'
+        ? '<div class="quiz-note"><strong>Poznámka:</strong> ' + esc(q.note) + '</div>'
         : '';
       return (
         '<div class="quiz-card" data-q-id="' + esc(q.id) + '" data-correct="' + prep.correct + '" data-module-id="' + esc(q.moduleId || q.topic || '') + '">' +
@@ -582,7 +965,7 @@
           '<div class="quiz-question">' + esc(q.question) + '</div>' +
           '<div class="quiz-options">' +
             prep.options.map(function (opt, oIdx) {
-              return '<button type="button" class="quiz-opt" data-opt-idx="' + oIdx + '">' + String.fromCharCode(65 + oIdx) + ') ' + esc(opt.text) + '</button>';
+              return '<button type="button" class="quiz-opt" data-opt-idx="' + oIdx + '" data-orig-idx="' + opt.origIdx + '">' + String.fromCharCode(65 + oIdx) + ') ' + esc(opt.text) + '</button>';
             }).join('') +
           '</div>' +
           '<div class="quiz-explain hidden"><strong>' + expTitle + '</strong> ' + expBody + noteHtml + '</div>' +
@@ -591,13 +974,16 @@
     }).join('');
 
     return (
-      '<div class="exercise-box" data-quiz-root="1">' +
-        '<div class="exercise-head">' +
-          '<div>' +
-            '<h3 class="card-title" style="margin:0;">' + esc(opts.title) + '</h3>' +
-            '<div class="text-muted" data-quiz-score>Zodpovedané: 0 / ' + questions.length + ' · Správne: 0</div>' +
+      '<div class="quiz-shell" data-quiz-root="1">' +
+        '<div class="quiz-header">' +
+          '<div class="quiz-header-row">' +
+            '<div>' +
+              '<h3 class="quiz-header-title">' + esc(opts.title) + '</h3>' +
+              '<div class="quiz-score-meta" data-quiz-score>Zodpovedané: 0 / ' + questions.length + ' · Správne: 0</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-sm" data-quiz-reset>Opakovať test</button>' +
           '</div>' +
-          '<button type="button" class="btn btn-sm" data-quiz-reset>Opakovať test</button>' +
+          '<div class="quiz-progress-track" aria-hidden="true"><div class="quiz-progress-fill" data-quiz-bar style="width: 0%;"></div></div>' +
         '</div>' +
         cards +
         '<div class="hidden" data-quiz-final></div>' +
@@ -605,21 +991,15 @@
     );
   }
 
-  function bindQuiz(root, onComplete) {
+  function bindQuiz(root, onComplete, quizOpts) {
     var box = root.querySelector('[data-quiz-root]');
     if (!box) return;
+    var qOpts = quizOpts || {};
     var cards = box.querySelectorAll('.quiz-card');
     var answered = 0;
     var correctCount = 0;
 
-    box.addEventListener('click', function (e) {
-      if (e.target.matches('[data-quiz-reset]')) {
-        onComplete(null, true);
-        return;
-      }
-      var btn = e.target.closest('.quiz-opt');
-      if (!btn || btn.disabled) return;
-      var card = btn.closest('.quiz-card');
+    function applyChoice(card, btn) {
       var chosen = Number(btn.getAttribute('data-opt-idx'));
       var correctIdx = Number(card.getAttribute('data-correct'));
       var opts = card.querySelectorAll('.quiz-opt');
@@ -636,17 +1016,52 @@
       answered++;
       var expEl = card.querySelector('.quiz-explain');
       if (expEl) expEl.classList.remove('hidden');
+    }
 
+    function updateScoreUI(isRestore) {
       var scoreEl = box.querySelector('[data-quiz-score]');
       scoreEl.textContent = 'Zodpovedané: ' + answered + ' / ' + cards.length + ' · Správne: ' + correctCount;
+      var bar = box.querySelector('[data-quiz-bar]');
+      if (bar && cards.length > 0) {
+        bar.style.width = Math.round((answered / cards.length) * 100) + '%';
+      }
 
-      if (answered === cards.length) {
+      if (cards.length > 0 && answered === cards.length) {
         var pct = Math.round((correctCount / cards.length) * 100);
         var fin = box.querySelector('[data-quiz-final]');
+        var finKind = pct >= 70 ? 'info' : 'warning';
         fin.className = 'callout ' + (pct >= 70 ? 'callout-info' : 'callout-warning');
-        fin.innerHTML = '<strong>Kvíz dokončený:</strong> ' + correctCount + ' / ' + cards.length + ' (' + pct + ' %).';
-        onComplete({ best: correctCount, total: cards.length, pct: pct }, false);
+        fin.innerHTML = svgIcon(finKind) + '<div class="callout-body"><strong>Kvíz dokončený:</strong> ' + correctCount + ' / ' + cards.length + ' (' + pct + ' %).</div>';
+        if (!isRestore) {
+          onComplete({ best: correctCount, total: cards.length, pct: pct }, false);
+        }
       }
+    }
+
+    if (qOpts.savedAnswers) {
+      for (var c = 0; c < cards.length; c++) {
+        var qId = cards[c].getAttribute('data-q-id');
+        if (!Object.prototype.hasOwnProperty.call(qOpts.savedAnswers, qId)) continue;
+        var savedOrig = qOpts.savedAnswers[qId];
+        var savedBtn = cards[c].querySelector('.quiz-opt[data-orig-idx="' + savedOrig + '"]');
+        if (savedBtn && !savedBtn.disabled) applyChoice(cards[c], savedBtn);
+      }
+      if (answered > 0) updateScoreUI(true);
+    }
+
+    box.addEventListener('click', function (e) {
+      if (e.target.matches('[data-quiz-reset]')) {
+        onComplete(null, true);
+        return;
+      }
+      var btn = e.target.closest('.quiz-opt');
+      if (!btn || btn.disabled) return;
+      var card = btn.closest('.quiz-card');
+      applyChoice(card, btn);
+      if (typeof qOpts.onAnswer === 'function') {
+        qOpts.onAnswer(card.getAttribute('data-q-id'), Number(btn.getAttribute('data-orig-idx')));
+      }
+      updateScoreUI(false);
     });
   }
 
@@ -654,6 +1069,7 @@
   function renderDashboard(main) {
     var mods = getAllModulesMeta();
     var doneCount = state.completedModules.length;
+    var pct = Math.round((doneCount / 9) * 100);
     var totalQuizzes = (DATA.quizzes || []).length;
     var totalCards = (DATA.flashcards || []).length;
     var knownCount = state.knownCards.length;
@@ -662,19 +1078,21 @@
       var done = state.completedModules.indexOf(m.id) !== -1;
       var qs = state.quizBestScores[m.id];
       var qText = qs ? ('Kvíz: ' + qs.best + '/' + qs.total) : 'Kvíz: zatiaľ neabsolvovaný';
+      var numLabel = m.id < 10 ? '0' + m.id : String(m.id);
+      var cardCls = 'module-card' + (done ? ' is-done' : '') + (m.id === 9 ? ' module-card--capstone' : '');
       return (
-        '<div class="card module-card">' +
+        '<div class="' + cardCls + '">' +
           '<div>' +
             '<div class="module-card-top">' +
-              '<span class="pill pill-primary">Modul ' + m.id + '</span>' +
-              (done ? '<span class="pill pill-ok">Splnené ✓</span>' : '<span class="pill">Rozpracované</span>') +
+              '<span class="module-index">Modul ' + numLabel + (m.id === 9 ? ' · Súhrn' : '') + '</span>' +
+              (done ? '<span class="pill pill-ok">' + svgIcon('check') + ' Splnené</span>' : '') +
             '</div>' +
-            '<h3 class="card-title" style="margin-top:0.55rem;">' + esc(m.title) + '</h3>' +
-            '<p class="text-muted" style="font-size:0.86rem;margin:0;">' + esc(m.subtitle) + '</p>' +
+            '<h3 class="module-card-title">' + esc(m.title) + '</h3>' +
+            '<p class="module-card-desc">' + esc(m.subtitle) + '</p>' +
           '</div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);">' +
-            '<span class="text-muted" style="font-size:0.8rem;">' + esc(qText) + '</span>' +
-            '<a href="#module-' + m.id + '" class="btn btn-primary btn-sm">Študovať →</a>' +
+          '<div class="module-card-foot">' +
+            '<span class="module-quiz-meta">' + esc(qText) + '</span>' +
+            '<a href="#module-' + m.id + '" class="btn btn-primary btn-sm">Študovať ' + svgIcon('arrow-right') + '</a>' +
           '</div>' +
         '</div>'
       );
@@ -683,7 +1101,6 @@
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<div class="page-kicker">Príprava na skúšku · 2026</div>' +
           '<h2 class="page-title">Finančné účtovníctvo (podvojné účtovníctvo SK)</h2>' +
           '<p class="page-subtitle">Kompletné poznámky, porovnávacie tabuľky, predkontácie, trenažér príkladov, AGROFARMA a kvízy spracované výhradne podľa podkladov.</p>' +
         '</div>' +
@@ -694,15 +1111,18 @@
         '</div>' +
       '</div>' +
 
-      '<div class="stat-strip">' +
-        '<div class="stat-card"><div class="stat-label">Splnené moduly</div><div class="stat-value">' + doneCount + ' / 9</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Skúškové otázky</div><div class="stat-value">' + totalQuizzes + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Študentské otázky</div><div class="stat-value">' + (DATA.studentQuizzes || []).length + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Zvládnuté kartičky</div><div class="stat-value">' + knownCount + ' / ' + totalCards + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Skúškový test</div><div class="stat-value">' + (state.examBestScore ? (state.examBestScore.best + '/' + state.examBestScore.total) : '—') + '</div></div>' +
+      '<div class="ledger-summary">' +
+        '<div class="ledger-summary-grid">' +
+          '<div class="ledger-stat ledger-stat--primary"><div class="ledger-stat-label">Splnené moduly</div><div class="ledger-stat-value">' + doneCount + ' / 9</div></div>' +
+          '<div class="ledger-stat"><div class="ledger-stat-label">Skúškové otázky</div><div class="ledger-stat-value">' + totalQuizzes + '</div></div>' +
+          '<div class="ledger-stat"><div class="ledger-stat-label">Študentské otázky</div><div class="ledger-stat-value">' + (DATA.studentQuizzes || []).length + '</div></div>' +
+          '<div class="ledger-stat"><div class="ledger-stat-label">Zvládnuté kartičky</div><div class="ledger-stat-value">' + knownCount + ' / ' + totalCards + '</div></div>' +
+          '<div class="ledger-stat"><div class="ledger-stat-label">Skúškový test</div><div class="ledger-stat-value">' + (state.examBestScore ? (state.examBestScore.best + '/' + state.examBestScore.total) : '—') + '</div></div>' +
+        '</div>' +
+        '<div class="ledger-summary-track" aria-hidden="true"><div class="ledger-summary-fill" style="width: ' + pct + '%;"></div></div>' +
       '</div>' +
 
-      '<div class="grid-cards">' + cardsHtml + '</div>'
+      '<div class="module-grid">' + cardsHtml + '</div>'
     );
   }
 
@@ -720,7 +1140,7 @@
         : '';
       bodyHtml = objHtml + mod.sections.map(renderSection).join('');
     } else if (tab === 'training') {
-      bodyHtml = '<p class="text-muted">Stĺpce <strong>Suma</strong>, <strong>MD</strong> a <strong>D</strong> sú skryté. Zadajte riešenie a kliknite na <em>Skontrolovať zadané</em> alebo si príklad odkryte po riadkoch.</p>' +
+      bodyHtml = '<p class="trainer-intro">Stĺpce <strong>Suma</strong>, <strong>MD</strong> a <strong>D</strong> sú skryté. Zadajte riešenie a kliknite na <em>Skontrolovať zadané</em> alebo si príklad odkryte po riadkoch.</p>' +
         mod.exercises.map(function (ex) { return renderTrainerHTML(ex, false); }).join('');
     } else if (tab === 'quiz') {
       bodyHtml = renderQuizSection(modQuestions, { title: 'Kvíz k téme: ' + mod.shortTitle });
@@ -729,12 +1149,11 @@
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<div class="page-kicker">Modul ' + mod.id + '</div>' +
           '<h2 class="page-title">' + esc(mod.title) + '</h2>' +
           '<p class="page-subtitle">' + esc(mod.subtitle) + '</p>' +
         '</div>' +
         '<button type="button" id="toggle-complete-btn" class="btn ' + (isDone ? 'btn-ok' : '') + '">' +
-          (isDone ? 'Splnené ✓' : 'Označiť modul ako splnený') +
+          (isDone ? (svgIcon('check') + ' Splnené') : 'Označiť modul ako splnený') +
         '</button>' +
       '</div>' +
 
@@ -750,8 +1169,10 @@
     bindCommonModuleEvents(main, mod.id, function () { renderStandardModule(main, mod); });
     if (tab === 'training') bindTrainers(main);
     if (tab === 'quiz') {
+      var modQuizKey = 'module-' + mod.id;
       bindQuiz(main, function (res, isReset) {
         if (isReset) {
+          clearQuizProgress(modQuizKey);
           renderStandardModule(main, mod);
           return;
         }
@@ -760,6 +1181,11 @@
           state.quizBestScores[mod.id] = { best: res.best, total: res.total };
           saveState();
           renderSidebar('module-' + mod.id);
+        }
+      }, {
+        savedAnswers: state.quizProgress[modQuizKey] ? state.quizProgress[modQuizKey].answers : null,
+        onAnswer: function (qId, origIdx) {
+          recordQuizAnswer(modQuizKey, qId, origIdx);
         }
       });
     }
@@ -778,7 +1204,7 @@
       var sumA = aRows.reduce(function (s, r) { return s + r.md; }, 0);
       var sumP = pRows.reduce(function (s, r) { return s + r.d; }, 0);
       bodyHtml =
-        '<div class="callout callout-info">' + esc(af.assignment) + '</div>' +
+        '<div class="callout callout-info">' + svgIcon('info') + '<div class="callout-body">' + esc(af.assignment) + '</div></div>' +
         '<div class="two-col-grid">' +
           '<div class="table-wrap"><table><thead><tr><th colspan="3">701 – Aktíva (otvárajú sa na MD príslušných účtov / D 701)</th></tr><tr><th>Účet</th><th>Názov</th><th class="text-right">Suma</th></tr></thead><tbody>' +
             aRows.map(function (r) { return '<tr><td class="mono">' + esc(r.code) + '</td><td>' + esc(r.name) + '</td><td class="mono text-right">' + fmtEur(r.md) + '</td></tr>'; }).join('') +
@@ -790,7 +1216,7 @@
           '</tbody></table></div>' +
         '</div>' +
         '<div class="card"><h4 class="card-title">Otvárací zápis v denníku (prípad 0)</h4>' +
-          '<p class="mono" style="margin:0;">' + esc(af.openingRow.doc) + ' | ' + esc(af.openingRow.text) + ' | <strong>Suma: ' + fmtRawAmount(af.openingRow.amount) + '</strong> | MD: ' + esc(af.openingRow.md) + ' | D: ' + esc(af.openingRow.d) + '</p>' +
+          '<p class="opening-entry-meta mono">' + esc(af.openingRow.doc) + ' | ' + esc(af.openingRow.text) + ' | <strong>Suma: ' + fmtRawAmount(af.openingRow.amount) + '</strong> | MD: ' + esc(af.openingRow.md) + ' | D: ' + esc(af.openingRow.d) + '</p>' +
         '</div>';
     } else if (tab === 'journal') {
       var trainerObj = {
@@ -814,7 +1240,7 @@
             '<tr class="row-total"><td colspan="2">Kontrolný súčet 710 (MD = D)</td><td class="mono text-right">' + fmtEur(is.total) + '</td></tr>' +
           '</tbody></table></div>' +
         '</div>' +
-        '<div class="callout callout-warning">Výsledkom hospodárenia je <strong>strata ' + fmtEur(is.loss.amount) + '</strong>. Uzavretie na Konečný účet súvahový sa účtuje zápisom <strong>702 / 710</strong>.</div>';
+        '<div class="callout callout-warning">' + svgIcon('warning') + '<div class="callout-body">Výsledkom hospodárenia je <strong>strata ' + fmtEur(is.loss.amount) + '</strong>. Uzavretie na Konečný účet súvahový sa účtuje zápisom <strong>702 / 710</strong>.</div></div>';
     } else if (tab === 'closing702') {
       var c702A = af.closingBalances702.filter(function (r) { return r.md > 0; });
       var c702P = af.closingBalances702.filter(function (r) { return r.d > 0; });
@@ -832,8 +1258,8 @@
             '<tr class="row-total"><td colspan="2">Obrat D účtu 702</td><td class="mono text-right">' + fmtEur(sum702P) + '</td></tr>' +
           '</tbody></table></div>' +
         '</div>' +
-        '<div class="card"><h4 class="card-title">Kontrola zostavenia Súvahy v netto ocenení</h4>' +
-          '<div class="table-wrap" style="margin-bottom:0;"><table>' +
+        '<section class="section-block"><h3 class="section-title">Kontrola zostavenia Súvahy v netto ocenení</h3>' +
+          '<div class="table-wrap"><table>' +
             '<thead><tr><th>Strana Aktív (netto)</th><th class="text-right">Suma</th><th>Strana Pasív</th><th class="text-right">Suma</th></tr></thead>' +
             '<tbody>' +
               '<tr><td>Aktíva brutto (bez straty)</td><td class="mono text-right">' + fmtEur(nb.assetsGross) + '</td><td>Vlastné imanie po strate (411, 417 − strata 8 854 €)</td><td class="mono text-right">' + fmtEur(nb.equityAfterLoss) + '</td></tr>' +
@@ -842,7 +1268,7 @@
               '<tr class="row-total"><td>Súčet Aktíva NETTO</td><td class="mono text-right">' + fmtEur(nb.assetsNet) + '</td><td>Súčet Pasíva</td><td class="mono text-right">' + fmtEur(nb.liabilitiesNet) + '</td></tr>' +
             '</tbody>' +
           '</table></div>' +
-        '</div>';
+        '</section>';
     } else if (tab === 'quiz') {
       bodyHtml = renderQuizSection(afQuestions, { title: 'Kvíz k príkladu AGROFARMA, s. r. o.' });
     }
@@ -850,12 +1276,11 @@
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<div class="page-kicker">Modul 9 · Komplexný príklad</div>' +
           '<h2 class="page-title">' + esc(af.title) + '</h2>' +
           '<p class="page-subtitle">' + esc(af.subtitle) + '</p>' +
         '</div>' +
         '<button type="button" id="toggle-complete-btn" class="btn ' + (isDone ? 'btn-ok' : '') + '">' +
-          (isDone ? 'Splnené ✓' : 'Označiť modul ako splnený') +
+          (isDone ? (svgIcon('check') + ' Splnené') : 'Označiť modul ako splnený') +
         '</button>' +
       '</div>' +
 
@@ -875,6 +1300,7 @@
     if (tab === 'quiz') {
       bindQuiz(main, function (res, isReset) {
         if (isReset) {
+          clearQuizProgress('module-9');
           renderAgrofarmaModule(main);
           return;
         }
@@ -883,6 +1309,11 @@
           state.quizBestScores[9] = { best: res.best, total: res.total };
           saveState();
           renderSidebar('module-9');
+        }
+      }, {
+        savedAnswers: state.quizProgress['module-9'] ? state.quizProgress['module-9'].answers : null,
+        onAnswer: function (qId, origIdx) {
+          recordQuizAnswer('module-9', qId, origIdx);
         }
       });
     }
@@ -906,7 +1337,7 @@
         saveState();
         renderSidebar('module-' + moduleId);
         compBtn.classList.toggle('btn-ok', nowDone);
-        compBtn.textContent = nowDone ? 'Splnené ✓' : 'Označiť modul ako splnený';
+        compBtn.innerHTML = nowDone ? (svgIcon('check') + ' Splnené') : 'Označiť modul ako splnený';
       });
     }
   }
@@ -938,6 +1369,12 @@
   }
 
   function renderExamView(main) {
+    var savedExam = state.quizProgress.exam;
+    if (!examState.questions.length && savedExam && Array.isArray(savedExam.questionIds) && savedExam.questionIds.length) {
+      if (savedExam.count != null) examState.count = savedExam.count;
+      if (savedExam.moduleFilter != null) examState.moduleFilter = savedExam.moduleFilter;
+      examState.questions = rebuildQuestionsByIds(DATA.quizzes || [], savedExam.questionIds);
+    }
     if (!examState.questions.length) pickExamQuestions();
     var modOpts = '<option value="all">Všetky moduly (1–9)</option>' +
       getAllModulesMeta().map(function (m) {
@@ -947,18 +1384,17 @@
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<div class="page-kicker">Testovanie</div>' +
           '<h2 class="page-title">Súhrnný skúškový test</h2>' +
           '<p class="page-subtitle">Náhodne vybraný mix teoretických otázok, predkontácií (MD/D) a výpočtov zo všetkých modulov.</p>' +
         '</div>' +
       '</div>' +
       '<div class="toolbar">' +
-        '<label>Počet otázok: <select id="exam-count" class="control-select">' +
+        '<label class="toolbar-label">Počet otázok: <select id="exam-count" class="control-select">' +
           '<option value="25"' + (String(examState.count) === '25' ? ' selected' : '') + '>25 otázok</option>' +
           '<option value="45"' + (String(examState.count) === '45' ? ' selected' : '') + '>45 otázok</option>' +
           '<option value="all"' + (String(examState.count) === 'all' ? ' selected' : '') + '>Všetky (' + (DATA.quizzes || []).length + ')</option>' +
         '</select></label>' +
-        '<label>Rozsah: <select id="exam-mod" class="control-select">' + modOpts + '</select></label>' +
+        '<label class="toolbar-label">Rozsah: <select id="exam-mod" class="control-select">' + modOpts + '</select></label>' +
         '<button type="button" id="exam-new-btn" class="btn btn-primary">Vygenerovať nový test</button>' +
       '</div>' +
       '<div id="exam-body">' +
@@ -968,21 +1404,25 @@
 
     document.getElementById('exam-count').addEventListener('change', function () {
       examState.count = this.value;
+      clearQuizProgress('exam');
       pickExamQuestions();
       renderExamView(main);
     });
     document.getElementById('exam-mod').addEventListener('change', function () {
       examState.moduleFilter = this.value;
+      clearQuizProgress('exam');
       pickExamQuestions();
       renderExamView(main);
     });
     document.getElementById('exam-new-btn').addEventListener('click', function () {
+      clearQuizProgress('exam');
       pickExamQuestions();
       renderExamView(main);
     });
 
     bindQuiz(main, function (res, isReset) {
       if (isReset) {
+        clearQuizProgress('exam');
         pickExamQuestions();
         renderExamView(main);
         return;
@@ -993,6 +1433,15 @@
           saveState();
           renderSidebar('exam');
         }
+      }
+    }, {
+      savedAnswers: state.quizProgress.exam ? state.quizProgress.exam.answers : null,
+      onAnswer: function (qId, origIdx) {
+        recordQuizAnswer('exam', qId, origIdx, {
+          count: examState.count,
+          moduleFilter: examState.moduleFilter,
+          questionIds: examState.questions.map(function (q) { return q.id; })
+        });
       }
     });
   }
@@ -1020,6 +1469,16 @@
 
   function renderStudentQuizView(main) {
     var allSq = DATA.studentQuizzes || [];
+    var savedSq = state.quizProgress['student-quiz'];
+    var hasSavedSq = Boolean(savedSq && Array.isArray(savedSq.questionIds) && savedSq.questionIds.length);
+    if (hasSavedSq) {
+      studentQuizState.topic = savedSq.topic || 'all';
+      studentQuizState.mode = savedSq.mode || 'all-seq';
+      studentQuizState.query = savedSq.query || '';
+      studentQuizState.questions = rebuildQuestionsByIds(allSq, savedSq.questionIds);
+      if (!studentQuizState.questions.length) hasSavedSq = false;
+    }
+
     var topicCounts = {};
     allSq.forEach(function (q) { topicCounts[q.topic] = (topicCounts[q.topic] || 0) + 1; });
 
@@ -1033,7 +1492,6 @@
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<div class="page-kicker">Študentská banka otázok</div>' +
           '<h2 class="page-title">Študentské otázky (' + allSq.length + ')</h2>' +
           '<p class="page-subtitle">Otázky vytvorené študentmi zo 4 okruhov: Opravné položky, Rezervy a ČR, Cenné papiere a Finančný prenájom.</p>' +
         '</div>' +
@@ -1046,21 +1504,24 @@
           '<option value="rand-20"' + (studentQuizState.mode === 'rand-20' ? ' selected' : '') + '>Náhodných 20</option>' +
           '<option value="rand-40"' + (studentQuizState.mode === 'rand-40' ? ' selected' : '') + '>Náhodných 40</option>' +
         '</select>' +
-        '<input type="search" id="sq-search" class="control-input" style="flex:1;" placeholder="Hľadať otázku alebo autora (napr. Schneider)..." value="' + esc(studentQuizState.query) + '" aria-label="Hľadať v študentských otázkach">' +
+        '<input type="search" id="sq-search" class="control-input toolbar-search" placeholder="Hľadať otázku alebo autora (napr. Schneider)..." value="' + esc(studentQuizState.query) + '" aria-label="Hľadať v študentských otázkach">' +
         '<button type="button" id="sq-refresh" class="btn btn-primary">Obnoviť / Zamiešať</button>' +
       '</div>' +
       '<div id="sq-quiz-body"></div>'
     );
 
-    function updateStudentQuizBody() {
-      pickStudentQuestions();
+    function updateStudentQuizBody(useSaved) {
+      if (!useSaved || !studentQuizState.questions.length) {
+        clearQuizProgress('student-quiz');
+        pickStudentQuestions();
+      }
       var body = document.getElementById('sq-quiz-body');
       body.innerHTML = renderQuizSection(studentQuizState.questions, {
         title: 'Precvičovanie študentských otázok (' + studentQuizState.questions.length + ')'
       });
       bindQuiz(body, function (res, isReset) {
         if (isReset) {
-          updateStudentQuizBody();
+          updateStudentQuizBody(false);
           return;
         }
         if (studentQuizState.topic === 'all' && studentQuizState.query.trim() === '') {
@@ -1070,25 +1531,35 @@
             renderSidebar('student-quiz');
           }
         }
+      }, {
+        savedAnswers: useSaved && state.quizProgress['student-quiz'] ? state.quizProgress['student-quiz'].answers : null,
+        onAnswer: function (qId, origIdx) {
+          recordQuizAnswer('student-quiz', qId, origIdx, {
+            topic: studentQuizState.topic,
+            mode: studentQuizState.mode,
+            query: studentQuizState.query,
+            questionIds: studentQuizState.questions.map(function (q) { return q.id; })
+          });
+        }
       });
     }
 
-    updateStudentQuizBody();
+    updateStudentQuizBody(hasSavedSq);
 
     document.getElementById('sq-topic').addEventListener('change', function () {
       studentQuizState.topic = this.value;
-      updateStudentQuizBody();
+      updateStudentQuizBody(false);
     });
     document.getElementById('sq-mode').addEventListener('change', function () {
       studentQuizState.mode = this.value;
-      updateStudentQuizBody();
+      updateStudentQuizBody(false);
     });
     document.getElementById('sq-search').addEventListener('input', function () {
       studentQuizState.query = this.value;
-      updateStudentQuizBody();
+      updateStudentQuizBody(false);
     });
     document.getElementById('sq-refresh').addEventListener('click', function () {
-      updateStudentQuizBody();
+      updateStudentQuizBody(false);
     });
   }
 
@@ -1113,38 +1584,40 @@
         return '<option value="' + m.id + '"' + (String(flashState.moduleId) === String(m.id) ? ' selected' : '') + '>' + m.id + '. ' + esc(m.shortTitle) + '</option>';
       }).join('');
 
+    var fcPct = list.length ? Math.round(((flashState.index + 1) / list.length) * 100) : 0;
     var stageHtml = card ? (
-      '<div class="text-muted" style="text-align:center;">Kartička ' + (flashState.index + 1) + ' z ' + list.length + ' · Modul ' + card.moduleId + ' · ' + (card.category === 'ucet' ? 'Účet' : 'Definícia') + (isKnown ? ' · <strong style="color:var(--ok);">Zvládnutá ✓</strong>' : '') + '</div>' +
+      '<div class="fc-meta">Kartička <strong class="mono">' + (flashState.index + 1) + ' / ' + list.length + '</strong> · Modul ' + card.moduleId + ' · ' + (card.category === 'ucet' ? 'Účet' : 'Definícia') + (isKnown ? ' · <span class="fc-known-tag">Zvládnutá</span>' : '') + '</div>' +
+      '<div class="fc-progress-wrap"><div class="fc-progress-track" aria-hidden="true"><div class="fc-progress-fill" style="width:' + fcPct + '%;"></div></div></div>' +
       '<div class="flashcard-stage">' +
         '<div id="flashcard-el" class="flashcard ' + (flashState.flipped ? 'is-flipped' : '') + '" role="button" tabindex="0" aria-label="Otočiť kartičku">' +
           '<div class="flashcard-face">' +
-            '<span class="pill">Kliknutím alebo medzerníkom otočíte</span>' +
-            '<div class="flashcard-front-text">' + esc(card.front) + '</div>' +
+            '<span class="pill">' + (card.category === 'ucet' ? 'Účet · Modul ' + card.moduleId : 'Definícia · Modul ' + card.moduleId) + '</span>' +
+            '<div class="flashcard-front-text' + (card.category === 'ucet' ? ' mono' : '') + '">' + esc(card.front) + '</div>' +
           '</div>' +
           '<div class="flashcard-face flashcard-back">' +
             '<div class="flashcard-back-text">' + esc(card.back) + '</div>' +
-            (card.hint ? '<div class="text-muted" style="font-size:0.86rem;">' + esc(card.hint) + '</div>' : '') +
+            (card.hint ? '<div class="flashcard-hint">' + esc(card.hint) + '</div>' : '') +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="flashcard-controls">' +
         '<div class="exercise-actions">' +
-          '<button type="button" id="fc-prev" class="btn">← Predchádzajúca</button>' +
-          '<button type="button" id="fc-flip" class="btn">Otočiť</button>' +
-          '<button type="button" id="fc-next" class="btn">Ďalšia →</button>' +
+          '<button type="button" id="fc-prev" class="btn">' + svgIcon('arrow-left') + ' Predchádzajúca</button>' +
+          '<button type="button" id="fc-flip" class="btn">' + svgIcon('flip') + ' Otočiť</button>' +
+          '<button type="button" id="fc-next" class="btn">Ďalšia ' + svgIcon('arrow-right') + '</button>' +
         '</div>' +
         '<div class="exercise-actions">' +
-          '<button type="button" id="fc-know" class="btn btn-ok">' + (isKnown ? 'Zrušiť označenie Viem' : 'Viem ✓') + '</button>' +
+          '<button type="button" id="fc-know" class="btn btn-ok">' + (isKnown ? 'Zrušiť označenie Viem' : (svgIcon('check') + ' Viem')) + '</button>' +
         '</div>' +
-      '</div>'
-    ) : '<div class="callout callout-info">Pre zvolený filter nezostali žiadne kartičky.</div>';
+      '</div>' +
+      '<div class="kbd-hints"><kbd>Medzerník</kbd> otočiť · <kbd>←</kbd> <kbd>→</kbd> prepínať kartičky</div>'
+    ) : '<div class="callout callout-info">' + svgIcon('info') + '<div class="callout-body">Pre zvolený filter nezostali žiadne kartičky.</div></div>';
 
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<div class="page-kicker">Rýchle opakovanie</div>' +
           '<h2 class="page-title">Kartičky (Flashcards)</h2>' +
-          '<p class="page-subtitle">Čísla účtov, pravidlá účtovania a definície zo všetkých 9 modulov. Klávesy: Medzerník = otočiť, šípky = prepínanie.</p>' +
+          '<p class="page-subtitle">Čísla účtov, pravidlá účtovania a definície zo všetkých 9 modulov.</p>' +
         '</div>' +
       '</div>' +
       '<div class="toolbar">' +
@@ -1154,7 +1627,7 @@
           '<option value="ucet"' + (flashState.category === 'ucet' ? ' selected' : '') + '>Iba čísla účtov</option>' +
           '<option value="definicia"' + (flashState.category === 'definicia' ? ' selected' : '') + '>Iba definície a limity</option>' +
         '</select>' +
-        '<label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">' +
+        '<label class="checkbox-control">' +
           '<input type="checkbox" id="fc-unknown"' + (flashState.onlyUnknown ? ' checked' : '') + '> Len nezvládnuté' +
         '</label>' +
       '</div>' +
@@ -1235,12 +1708,12 @@
 
     container.innerHTML = (
       '<div class="toolbar">' +
-        '<input type="search" id="' + prefix + 'search" class="control-input" style="flex:1;" placeholder="Hľadať podľa čísla účtu, názvu alebo použitia..." value="' + esc(accountFilter.query) + '" aria-label="Hľadať účet">' +
+        '<input type="search" id="' + prefix + 'search" class="control-input toolbar-search" placeholder="Hľadať podľa čísla účtu, názvu alebo použitia..." value="' + esc(accountFilter.query) + '" aria-label="Hľadať účet">' +
         '<select id="' + prefix + 'class" class="control-select" aria-label="Filter triedy">' + classOpts + '</select>' +
         '<select id="' + prefix + 'mod" class="control-select" aria-label="Filter modulu">' + modOpts + '</select>' +
       '</div>' +
-      '<div class="text-muted" style="font-size:0.82rem;margin-bottom:0.45rem;">Legenda typov: <strong>A</strong> Aktívny · <strong>K</strong> Korekčný k A (pasívny zostatok) · <strong>P</strong> Pasívny · <strong>A/P</strong> Aktívny/Pasívny · <strong>N</strong> Nákladový · <strong>V</strong> Výnosový · <strong>U</strong> Uzávierkový</div>' +
-      '<div id="' + prefix + 'count" class="text-muted" style="margin-bottom:0.5rem;"></div>' +
+      '<div class="accounts-legend">Legenda typov: <strong>A</strong> Aktívny · <strong>K</strong> Korekčný k A (pasívny zostatok) · <strong>P</strong> Pasívny · <strong>A/P</strong> Aktívny/Pasívny · <strong>N</strong> Nákladový · <strong>V</strong> Výnosový · <strong>U</strong> Uzávierkový</div>' +
+      '<div id="' + prefix + 'count" class="accounts-count"></div>' +
       '<div id="' + prefix + 'table-wrap"></div>'
     );
 
@@ -1262,6 +1735,11 @@
 
       countEl.textContent = 'Zobrazených účtov: ' + rows.length + ' z ' + (DATA.accounts || []).length;
 
+      if (!rows.length) {
+        wrapEl.innerHTML = '<div class="callout callout-info">' + svgIcon('info') + '<div class="callout-body">Zadanému filtru nezodpovedá žiaden účet.</div></div>';
+        return;
+      }
+
       if (isDrawer) {
         wrapEl.innerHTML =
           '<div class="table-wrap"><table>' +
@@ -1270,12 +1748,12 @@
               rows.map(function (a) {
                 var tCls = 'type-' + a.type.replace('/', '');
                 var modBadges = a.modules.map(function (mId) {
-                  return '<span class="pill" style="margin-right:0.2rem;font-size:0.7rem;">M' + mId + '</span>';
+                  return '<span class="pill">M' + mId + '</span>';
                 }).join('');
                 return (
                   '<tr>' +
                     '<td class="mono"><strong>' + esc(a.code) + '</strong></td>' +
-                    '<td><div><strong>' + esc(a.name) + '</strong></div><div class="text-muted" style="font-size:0.82rem;margin-top:0.15rem;">' + esc(a.desc) + '</div><div style="margin-top:0.25rem;">' + modBadges + '</div></td>' +
+                    '<td><div><strong>' + esc(a.name) + '</strong></div><div class="acc-desc">' + esc(a.desc) + '</div><div class="acc-mod-list">' + modBadges + '</div></td>' +
                     '<td><span class="type-badge ' + tCls + '" title="' + esc(TYPE_LABELS[a.type] || a.type) + '">' + esc(a.type) + '</span></td>' +
                   '</tr>'
                 );
@@ -1290,7 +1768,7 @@
               rows.map(function (a) {
                 var tCls = 'type-' + a.type.replace('/', '');
                 var modLinks = a.modules.map(function (mId) {
-                  return '<a href="#module-' + mId + '" class="pill" style="margin-right:0.25rem;">M' + mId + '</a>';
+                  return '<a href="#module-' + mId + '" class="pill">M' + mId + '</a>';
                 }).join('');
                 return (
                   '<tr>' +
@@ -1298,7 +1776,7 @@
                     '<td>' + esc(a.name) + '</td>' +
                     '<td><span class="type-badge ' + tCls + '" title="' + esc(TYPE_LABELS[a.type] || a.type) + '">' + esc(a.type) + '</span></td>' +
                     '<td>' + esc(a.desc) + '</td>' +
-                    '<td>' + modLinks + '</td>' +
+                    '<td><div class="acc-mod-list">' + modLinks + '</div></td>' +
                   '</tr>'
                 );
               }).join('') +
@@ -1327,7 +1805,6 @@
     main.innerHTML = (
       '<div class="page-header">' +
         '<div>' +
-          '<div class="page-kicker">Rýchly prehľad</div>' +
           '<h2 class="page-title">Účtový rozvrh (Tahák)</h2>' +
           '<p class="page-subtitle">Všetky účty použité v prednáškach a príkladoch vrátane typu účtu a príslušnosti k modulom.</p>' +
         '</div>' +
@@ -1414,6 +1891,49 @@
     });
     if (typeof document !== 'undefined' && (!document.getElementById('accounts-drawer') || !document.getElementById('accounts-fab'))) {
       errors.push('Missing quick accounts drawer elements');
+    }
+    if (typeof document !== 'undefined' && (
+      !document.getElementById('export-progress-btn') ||
+      !document.getElementById('import-progress-btn') ||
+      !document.getElementById('import-progress-file') ||
+      !document.getElementById('progress-status')
+    )) {
+      errors.push('Missing progress save/load controls');
+    }
+
+    var sampleProgress = buildExportPayload({
+      completedModules: [1, 9, 9, 99],
+      quizBestScores: { '1': { best: 7, total: 8 }, bad: { best: 10, total: 5 } },
+      examBestScore: { best: 20, total: 25 },
+      studentQuizBest: null,
+      knownCards: ['fc-1', 'fc-1'],
+      theme: 'dark',
+      trainerDrafts: { 'af-journal': { '0': { amount: '100', md: '221', status: 'checked' } } },
+      quizProgress: { 'module-1': { answers: { q1: 2 } }, emptySess: { answers: {} } }
+    });
+    var rt = parseImportedProgress(JSON.stringify(sampleProgress));
+    if (
+      !rt.ok ||
+      rt.state.completedModules.join(',') !== '1,9' ||
+      !rt.state.quizBestScores['1'] || rt.state.quizBestScores.bad ||
+      rt.state.knownCards.length !== 1 ||
+      !rt.state.trainerDrafts['af-journal'] || rt.state.trainerDrafts['af-journal']['0'].md !== '221' ||
+      !rt.state.quizProgress['module-1'] || rt.state.quizProgress['module-1'].answers.q1 !== 2 ||
+      rt.state.quizProgress.emptySess
+    ) {
+      errors.push('Progress serialization round-trip check failed');
+    }
+    if (
+      parseImportedProgress('').ok ||
+      parseImportedProgress('{bad').ok ||
+      parseImportedProgress('{}').ok ||
+      parseImportedProgress('[]').ok
+    ) {
+      errors.push('Invalid progress import was not rejected');
+    }
+    var protoRes = parseImportedProgress('{"app":"fu_studium","state":{"quizBestScores":{"__proto__":{"best":1,"total":1}}}}');
+    if (!protoRes.ok || ({}).best !== undefined) {
+      errors.push('Prototype safety check failed on progress import');
     }
     if (modules.length !== 8) errors.push('Expected 8 standard modules, got ' + modules.length);
     for (var i = 0; i < 8; i++) {
@@ -1533,13 +2053,27 @@
       }
     });
 
+    var exportBtn = document.getElementById('export-progress-btn');
+    var importBtn = document.getElementById('import-progress-btn');
+    var importFile = document.getElementById('import-progress-file');
+    if (exportBtn) exportBtn.addEventListener('click', exportProgress);
+    if (importBtn && importFile) {
+      importBtn.addEventListener('click', function () { importFile.click(); });
+      importFile.addEventListener('change', function () {
+        if (this.files && this.files[0]) importProgressFile(this.files[0]);
+        this.value = '';
+      });
+    }
+
     document.getElementById('reset-progress-btn').addEventListener('click', function () {
-      if (window.confirm('Naozaj chcete vymazať uložený progres, skóre kvízov a označené kartičky?')) {
+      if (window.confirm('Naozaj chcete vymazať uložený progres, rozpracované kvízy/príklady, skóre a označené kartičky?')) {
         var keepTheme = state.theme;
         state = cloneDefault();
         state.theme = keepTheme;
-        saveState();
+        resetInMemoryQuizSessions();
+        saveState(true);
         renderRoute();
+        setProgressStatus('Progres bol resetovaný', 'ok');
       }
     });
 

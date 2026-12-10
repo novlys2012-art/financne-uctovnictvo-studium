@@ -3,17 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F5F2EB">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314533C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E">
   <title>Finančné účtovníctvo – Príprava na skúšku (2026)</title>
   <meta name="description" content="Interaktívna študijná príručka pre slovenské finančné podvojné účtovníctvo: teória, predkontácie, príklady, kvízy, kartičky a príklad AGROFARMA.">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
+  <a class="skip-link" href="#app-content">Preskočiť na obsah</a>
+
   <header class="mobile-topbar">
-    <button id="menu-toggle" class="icon-btn" type="button" aria-label="Otvoriť alebo zavrieť menu" aria-expanded="false">☰</button>
+    <button id="menu-toggle" class="icon-btn" type="button" aria-label="Otvoriť alebo zavrieť menu" aria-expanded="false">
+      <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
     <span class="mobile-brand">Finančné účtovníctvo</span>
     <div class="mobile-actions">
-      <button id="accounts-toggle-mobile" class="icon-btn mono" type="button" title="Účtový rozvrh" aria-label="Otvoriť Účtový rozvrh">Ú</button>
-      <button id="theme-toggle-mobile" class="icon-btn" type="button" aria-label="Prepnúť farebný režim">◐</button>
+      <button id="accounts-toggle-mobile" class="icon-btn" type="button" title="Účtový rozvrh" aria-label="Otvoriť Účtový rozvrh">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </button>
+      <button id="theme-toggle-mobile" class="icon-btn" type="button" aria-label="Prepnúť farebný režim">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+      </button>
     </div>
   </header>
 
@@ -23,16 +36,18 @@
     <aside id="sidebar" class="sidebar" aria-label="Hlavná navigácia">
       <div class="sidebar-header">
         <div>
-          <div class="brand-kicker">Podvojné účtovníctvo SK</div>
-          <h1 class="brand-title">Skúškový trenažér</h1>
+          <h1 class="brand-title">Finančné účtovníctvo</h1>
+          <p class="brand-sub">Skúškový trenažér · 2026</p>
         </div>
-        <button id="theme-toggle" class="icon-btn" type="button" title="Prepnúť svetlý / tmavý režim" aria-label="Prepnúť svetlý alebo tmavý režim">◐</button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Prepnúť svetlý / tmavý režim" aria-label="Prepnúť svetlý alebo tmavý režim">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+        </button>
       </div>
 
       <div class="progress-box">
         <div class="progress-row">
           <span>Celkový postup</span>
-          <strong id="sidebar-progress-text">0 / 9</strong>
+          <strong id="sidebar-progress-text" class="mono">0 / 9</strong>
         </div>
         <div class="progress-track" aria-hidden="true">
           <div id="sidebar-progress-fill" class="progress-fill" style="width: 0%;"></div>
@@ -41,7 +56,9 @@
 
       <nav class="nav-list">
         <a href="#dashboard" class="nav-link" data-route="dashboard">
-          <span class="nav-num">★</span>
+          <span class="nav-num">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
           <span class="nav-label">Prehľad učiva</span>
         </a>
 
@@ -50,27 +67,41 @@
 
         <div class="nav-group-title">Opakovanie a nástroje</div>
         <a href="#exam" class="nav-link" data-route="exam">
-          <span class="nav-num">T</span>
+          <span class="nav-num">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+          </span>
           <span class="nav-label">Súhrnný skúškový test</span>
           <span id="badge-exam" class="nav-badge hidden"></span>
         </a>
         <a href="#student-quiz" class="nav-link" data-route="student-quiz">
-          <span class="nav-num">Š</span>
+          <span class="nav-num">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
           <span class="nav-label">Študentské otázky</span>
           <span id="badge-student-quiz" class="nav-badge hidden"></span>
         </a>
         <a href="#flashcards" class="nav-link" data-route="flashcards">
-          <span class="nav-num">K</span>
+          <span class="nav-num">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="16" height="13" rx="2"/><path d="M6 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2"/></svg>
+          </span>
           <span class="nav-label">Kartičky (Flashcards)</span>
         </a>
         <a href="#accounts" class="nav-link" data-route="accounts">
-          <span class="nav-num">Ú</span>
+          <span class="nav-num">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </span>
           <span class="nav-label">Účtový rozvrh (Tahák)</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <button id="reset-progress-btn" class="btn btn-ghost btn-sm" type="button">Resetovať progres</button>
+        <div class="sidebar-footer-actions">
+          <button id="export-progress-btn" class="btn btn-sm" type="button" title="Stiahnuť zálohu progresu ako JSON súbor">Uložiť progres</button>
+          <button id="import-progress-btn" class="btn btn-sm" type="button" title="Načítať uložený progres zo súboru">Načítať progres</button>
+        </div>
+        <input id="import-progress-file" type="file" accept=".json,application/json" class="hidden" aria-hidden="true">
+        <button id="reset-progress-btn" class="btn btn-ghost btn-sm sidebar-reset-btn" type="button">Resetovať progres</button>
+        <div id="progress-status" class="progress-status" role="status" aria-live="polite">Automaticky ukladané</div>
       </div>
     </aside>
 
@@ -82,17 +113,20 @@
   </div>
 
   <button id="accounts-fab" class="accounts-fab" type="button" title="Otvoriť Účtový rozvrh bez straty postupu (Alt+U)" aria-label="Otvoriť Účtový rozvrh">
-    <span class="mono">Ú</span> Účtový rozvrh
+    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    <span>Účtový rozvrh</span>
   </button>
 
   <div id="accounts-backdrop" class="accounts-backdrop" aria-hidden="true"></div>
   <aside id="accounts-drawer" class="accounts-drawer" role="dialog" aria-modal="true" aria-labelledby="accounts-drawer-title" aria-hidden="true">
     <div class="accounts-drawer-head">
       <div>
-        <div class="brand-kicker">Rýchly tahák bez straty postupu</div>
         <h2 id="accounts-drawer-title" class="brand-title">Účtový rozvrh</h2>
+        <p class="brand-sub">Rýchly tahák bez straty postupu · Alt+U</p>
       </div>
-      <button id="accounts-drawer-close" class="icon-btn" type="button" aria-label="Zavrieť Účtový rozvrh">✕</button>
+      <button id="accounts-drawer-close" class="icon-btn" type="button" aria-label="Zavrieť Účtový rozvrh">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div id="accounts-drawer-body" class="accounts-drawer-body"></div>
   </aside>
@@ -104,6 +138,6 @@
   <script src="data/quizzes.js?v=2"></script>
   <script src="data/student-quizzes.js?v=2"></script>
   <script src="data/flashcards.js?v=2"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

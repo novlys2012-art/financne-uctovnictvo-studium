@@ -20,4 +20,5 @@ Statická interaktívna webová študijná príručka pre slovenské finančné 
 ## Spustenie lokálne
 
 - Otvorte súbor `index.html` priamo v prehliadači (`file://`), nie je potrebný žiaden build ani backend server.
-- Progres učenia, skóre kvízov, zvládnuté kartičky a svetlý/tmavý režim sa ukladajú lokálne do `localStorage` pod kľúčom `fu_studium_v1`.
+- Progres učenia, rozpracované kvízy, vyplnené príklady v trenažéri (vrátane AGROFARMA), skóre kvízov, zvládnuté kartičky a svetlý/tmavý režim sa automaticky ukladajú lokálne do `localStorage` pod kľúčom `fu_studium_v1`.
+- Progres je možné kedykoľvek zálohovať a preniesť medzi zariadeniami cez tlačidlá **Uložiť progres** (export `.json`) a **Načítať progres** (import `.json`) v spodnej časti bočného panela.
