@@ -15,6 +15,7 @@ Statická interaktívna webová študijná príručka pre slovenské finančné 
 9. **Komplexný príklad: AGROFARMA, s. r. o. (2026)** (701, 22 prípadov denníka, 710, 702 a súvaha v netto ocenení)
 
 ### Doplnkové precvičovanie
+- **Súhrnný test príkladov (`#practice-test`)**: Praktický test bez teórie v rovnakom formáte ako *Tréning príkladov* (Doklad, Text prípadu, Suma, MD, D, postup výpočtu) s vyváženým výberom príkladov zo všetkých 8 tematických modulov, globálnym vyhodnotením celého testu, možnosťou skryť názvy tém a automatickým ukladaním rozpracovaného testu.
 - **Študentské otázky (`#student-quiz`)**: 228 unikátnych študentských otázok zo 4 zdieľaných bánk (Opravné položky, Rezervy/dotácie/ČR, Cenné papiere a podiely, Finančný prenájom a platobné prostriedky) s filtrovaním podľa okruhu, vyhľadávaním podľa autora/textu a režimom postupného alebo náhodného precvičovania.
 
 ## Spustenie lokálne

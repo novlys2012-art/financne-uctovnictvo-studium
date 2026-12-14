@@ -469,7 +469,7 @@ window.FU_DATA.modules.push(
       {
         id: 'm3-ex2',
         title: 'Príklad 2: AVI, s. r. o. – Nájomné platené pozadu (účet 383)',
-        description: 'Rovnaké obdobie 1. 10. 20x1 – 30. 9. 20x2 (240 000 €), avšak NAJOM, s. r. o. vystaví faktúru až v januári 20x2.',
+        description: 'Spoločnosť AVI, s. r. o. si prenajala priestory od NAJOM, s. r. o. na obdobie 1. 10. 20x1 – 30. 9. 20x2 (ročné nájomné 240 000 €), avšak NAJOM, s. r. o. vystaví faktúru až v januári 20x2.',
         rows: [
           { id: 'r1', doc: 'IÚD', text: '20x1: Zaúčtovanie nájomného za užívané priestory (1. 10. – 31. 12. 20x1)', amount: '60000', md: '518', d: '383', hint: 'Náklad patrí do 20x1, ale výdavok nastane až v 20x2 -> 518 / 383 (60 000 €).' },
           { id: 'r2', doc: 'PFA', text: '20x2: FA od NAJOM – časť pripadajúca na 1. 1. – 30. 9. 20x2', amount: '180000', md: '518', d: '321', hint: '9 mesiacov roku 20x2 ide priamo na 518 / 321 (180 000 €).' },
@@ -491,7 +491,7 @@ window.FU_DATA.modules.push(
       {
         id: 'm3-ex4',
         title: 'Príklad 4: NAJOM, s. r. o. – Nájomné prijaté pozadu (účet 385)',
-        description: 'Pohľad prenajímateľa NAJOM, s. r. o., keď vystaví faktúru až v januári 20x2.',
+        description: 'Pohľad prenajímateľa NAJOM, s. r. o. na obdobie 1. 10. 20x1 – 30. 9. 20x2 (ročné nájomné 240 000 €), keď vystaví faktúru až v januári 20x2.',
         rows: [
           { id: 'r1', doc: 'IÚD', text: '20x1: Zaúčtovanie výnosov z prenájmu za 1. 10. – 31. 12. 20x1', amount: '60000', md: '385', d: '602', hint: 'Výnos patrí do 20x1, ale príjem bude až v 20x2 -> 385 / 602 (60 000 €).' },
           { id: 'r2', doc: 'VFA', text: '20x2: VFA – výnosy pripadajúce na 1. 1. – 30. 9. 20x2', amount: '180000', md: '311', d: '602', hint: 'Výnosy roka 20x2 (180 000 €) idú priamo na 311 / 602.' },
