@@ -903,6 +903,27 @@ tr.row-total td {
   max-width: 68ch;
 }
 
+.trainer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.trainer-toolbar .trainer-intro {
+  margin: 0;
+}
+
+.trainer-amount-shown {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+  padding: 0.35rem 0.15rem;
+}
+
 .exercise-box {
   margin-bottom: 2.25rem;
   padding-bottom: 1.75rem;
