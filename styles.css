@@ -1096,6 +1096,9 @@ tr.row-total td {
 .quiz-opt:disabled { opacity: 1; cursor: default; color: var(--muted); }
 .quiz-opt.opt-correct { border-color: var(--ok); background: var(--ok-bg); color: var(--text-strong); font-weight: 600; }
 .quiz-opt.opt-wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--text-strong); }
+.quiz-opt.opt-selected { border-color: var(--primary); background: var(--primary-soft); color: var(--text-strong); font-weight: 600; }
+.quiz-multi-hint { font-size: 0.82rem; color: var(--muted); margin: -0.45rem 0 0.65rem; }
+.quiz-multi-actions { margin-top: 0.65rem; }
 
 .quiz-explain {
   margin-top: 0.75rem;

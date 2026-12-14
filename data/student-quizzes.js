@@ -352,6 +352,20 @@ window.FU_DATA.studentQuizzes = [
     correct: 0,
     explanation: 'Opatrenie MF SR č. 23054/2002-92 (Postupy účtovania v PÚ), § 68 a § 78; prezentácia Moderné platobné prostriedky (snímka 11)'
   },
+  {
+    id: 'sq-fp-25',
+    topic: 'prenajom',
+    author: 'Ella Janigová',
+    question: 'Ako nájomca účtuje zaradenie predmetu finančného prenájmu do užívania?',
+    options: [
+      'MD 042 – Obstaranie DHM / D 474 – Záväzky z nájmu',
+      'MD 022 – Samostatné hnuteľné veci a súbory hnuteľných vecí / D 042 – Obstaranie DHM',
+      'MD 022 – Samostatné hnuteľné veci a súbory hnuteľných vecí / D 321 – Dodávatelia',
+      'MD 551 – Odpisy DHM / D 022 – Samostatné hnuteľné veci a súbory hnuteľných vecí'
+    ],
+    correct: 1,
+    explanation: 'Opatrenie MF SR č. 23054/2002-92, Postupy účtovania v podvojnom účtovníctve, § 30a.'
+  },
 
   // ================= SÚBOR 2: CENNÉ PAPIERE A PODIELY =================
   {
@@ -3202,5 +3216,517 @@ window.FU_DATA.studentQuizzes = [
     ],
     correct: 2,
     explanation: 'Opatrenie MF SR k postupom účtovania v PÚ; Zákon č. 431/2002 Z. z. o účtovníctve – § 26 ods. 4'
+  },
+
+  // ================= SÚBOR 5: DRUŽSTVO =================
+  {
+    id: 'sq-dr-1',
+    topic: 'druzstvo',
+    author: 'Lucia Ondrušová',
+    question: 'Družstvo môže založiť',
+    options: [
+      'min. 1 fyzická osoba',
+      'min. 1 právnická osoba',
+      'min. 2 fyzické osoby',
+      'min. 2 právnické osoby'
+    ],
+    correct: 3,
+    explanation: 'družstvo môžu založiť min. 5 fyzických osôb alebo 2 právnické osoby'
+  },
+  {
+    id: 'sq-dr-2',
+    topic: 'druzstvo',
+    author: 'Orsolya Kováčová',
+    question: 'Aká je minimálna výška nedeliteľného fondu, ktorý je družstvo povinné zriadiť pri svojom vzniku, a do akej maximálnej sumy ho musí povinne dopĺňať z ročného čistého zisku?',
+    options: [
+      'Pri vzniku najmenej 5% zapisovaného ZI, dopĺňa sa do výšky 25% zapísaného ZI',
+      'Pri vzniku najmenej 10% zapisovaného ZI, dopĺňa sa do výšky 50% zapísaného ZI',
+      'Pri vzniku najmenej 20% zapisovaného ZI, dopĺňa sa do výšky 100% zapísaného ZI',
+      'Pri vzniku najmenej 50% zapisovaného ZI, dopĺňa sa do výšky 200% zapísaného ZI'
+    ],
+    correct: 1,
+    explanation: 'Družstvo pri vzniku zriaďuje nedeliteľný fond najmenej vo výške 10% zapisovaného ZI a dopĺňa ho do výšky 50% tohto imania'
+  },
+  {
+    id: 'sq-dr-3',
+    topic: 'druzstvo',
+    author: 'Samuel Vančo',
+    question: 'Pri vzniku je družstvo povinné tvoriť nedeliteľný fond? Ak áno v akej výške?',
+    options: [
+      'áno, 20%',
+      'nie',
+      'áno, 10%',
+      'neexistuje'
+    ],
+    correct: 2,
+    explanation: '§ 235 ods. 1 Obchodného zákonníka'
+  },
+  {
+    id: 'sq-dr-4',
+    topic: 'druzstvo',
+    author: 'Márk Kozma',
+    question: 'Aké pravidlá platia pre povinné zriadenie a dopĺňanie nedeliteľného fondu družstva?',
+    options: [
+      'Pri vzniku sa zriaďuje najmenej vo výške 5 % zapisovaného základného imania a dopĺňa sa o 5 % ročného čistého zisku, až kým nedosiahne štvrtinu základného imania.',
+      'Pri vzniku sa zriaďuje najmenej vo výške 10 % zapisovaného základného imania a dopĺňa sa najmenej o 10 % ročného čistého zisku, až kým nedosiahne polovicu zapisovaného základného imania.',
+      'Pri vzniku sa zriaďuje najmenej vo výške 20 % zapisovaného základného imania a dopĺňa sa o 10 % hrubého zisku, až kým nedosiahne celú výšku základného imania.',
+      'Zriadenie nedeliteľného fondu je dobrovoľné a jeho minimálna výška nie je zákonom určená.'
+    ],
+    correct: 1,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník v znení neskorších predpisov – § 221 – § 260 (Druhá časť – Obchodné spoločnosti a družstvá – Hlava II Družstvo)'
+  },
+  {
+    id: 'sq-dr-5',
+    topic: 'druzstvo',
+    author: 'Tomáš Horný',
+    question: 'Aká je minimálna výška zapisovaného základného imania družstva?',
+    options: [
+      '5 000 €',
+      '1 250 €',
+      '25 000 €',
+      '750 €'
+    ],
+    correct: 1,
+    explanation: 'Obchodný zákonník (zákon č. 513/1991 Zb.), § 223 ods. 3'
+  },
+  {
+    id: 'sq-dr-6',
+    topic: 'druzstvo',
+    author: 'Ema Lišková',
+    question: 'Kto zodpovedá za záväzky družstva?',
+    options: [
+      'Členovia ručia vždy neobmedzene celým svojím majetkom',
+      'Družstvo zodpovedá celým svojím majetkom, členovia za jeho záväzky v zásade neručia',
+      'Členovia ručia do výšky 1 250 € každý',
+      'Za záväzky ručí iba predseda družstva'
+    ],
+    correct: 1,
+    explanation: 'Obchodný zákonník (zákon č. 513/1991 Zb.), časť Družstvo, § 221'
+  },
+  {
+    id: 'sq-dr-7',
+    topic: 'druzstvo',
+    author: 'Šimon Schneider',
+    question: 'Kedy vzniká družstvo a aká časť zapisovaného základného imania musí byť splatená pred podaním návrhu na tento zápis?',
+    options: [
+      'Dňom podpisu stanov; splatená musí byť minimálne tretina zapisovaného základného imania',
+      'Dňom zápisu do obchodného registra; splatená musí byť aspoň polovica zapisovaného základného imania',
+      'Dňom konania ustanovujúcej členskej schôdze; splatené musí byť celé zapisované základné imanie',
+      'Dňom zápisu do obchodného registra; splatených musí byť najmenej 10 % zapisovaného základného imania'
+    ],
+    correct: 1,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník, § 221 – § 260'
+  },
+  {
+    id: 'sq-dr-8',
+    topic: 'druzstvo',
+    author: 'Miroslava Harbutová',
+    question: 'Ktorý z nasledujúcich typov družstiev NEPATRÍ medzi základné typy družstiev?',
+    options: [
+      'výrobné družstvo',
+      'spotrebné družstvo',
+      'bytové družstvo',
+      'akciové družstvo'
+    ],
+    correct: 3,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník v znení neskorších predpisov – § 221 – § 260'
+  },
+  {
+    id: 'sq-dr-9',
+    topic: 'druzstvo',
+    author: 'Tereza Melayová',
+    question: 'Ktoré z nasledujúcich možností správne uvádza orgány družstva podľa Obchodného zákonníka?',
+    options: [
+      'Valné zhromaždenie, konateľ a dozorná rada.',
+      'Členská schôdza, konateľ a správna rada.',
+      'Valné zhromaždenie, predstavenstvo a dozorná rada.',
+      'Členská schôdza, predstavenstvo a kontrolná komisia.'
+    ],
+    correct: 3,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník v z. n. p. - § 237 – Orgány družstva'
+  },
+  {
+    id: 'sq-dr-10',
+    topic: 'druzstvo',
+    author: 'Vitalii Potoki',
+    question: 'Na aké účely nemôže byť nedeliteľný fond použitý?',
+    options: [
+      'Na hospodárske účely určené stanovami družstva',
+      'Na prekonanie nepriaznivého priebehu hospodárenia družstva',
+      'Na krytie strát družstva',
+      'Na priame rozdelenie medzi jednotlivých členov družstva na ich súkromnú spotrebu'
+    ],
+    correct: 3,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník, § 221 – § 260'
+  },
+  {
+    id: 'sq-dr-11',
+    topic: 'druzstvo',
+    author: 'Viktor Hámorník',
+    question: 'Ktorý z daných orgánov nie je orgánom družstva podľa zákona?',
+    options: [
+      'členská schôdza',
+      'predstavenstvo',
+      'kontrolná komisia',
+      'valné zhromaždenie'
+    ],
+    correct: 3,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník, § 237'
+  },
+  {
+    id: 'sq-dr-12',
+    topic: 'druzstvo',
+    author: 'Tatiana Hološková',
+    question: 'Ako je definované družstvo podľa Obchodného zákonníka?',
+    options: [
+      'Družstvo je spoločenstvom uzavretého počtu osôb založeným výlučne za účelom dosahovania zisku pre svojich členov.',
+      'Družstvo je spoločenstvom neuzavretého počtu osôb založeným za účelom podnikania alebo zabezpečovania hospodárskych, sociálnych alebo iných potrieb svojich členov.',
+      'Družstvo je združením obcí a štátnych orgánov zriadeným na správu verejného majetku bez právnej subjektivity.',
+      'Družstvo je obchodnou spoločnosťou, v ktorej všetci spoločníci ručia za záväzky neobmedzene celým svojím majetkom.'
+    ],
+    correct: 1,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník, § 221 ods. 1'
+  },
+  {
+    id: 'sq-dr-13',
+    topic: 'druzstvo',
+    author: 'Eva Koňuchová',
+    question: 'Ako sa určí podiel člena družstva na zisku určenom na rozdelenie medzi členov, ak zo stanov družstva nevyplýva niečo iné?',
+    options: [
+      'rovnakým dielom pre každého člena bez ohľadu na výšku jeho členského vkladu',
+      'pomerom výšky splateného vkladu člena k splateným vkladom všetkých členov',
+      'pomerom výšky upísaného vkladu člena k základnému imaniu družstva',
+      'pomerom dĺžky členstva v družstve k celkovému počtu členov'
+    ],
+    correct: 1,
+    explanation: 'Zákon č. 513/1991 Zb. Obchodný zákonník, § 236 ods. 2'
+  },
+
+  // ================= SÚBOR 6: ÚČTOVNÁ UZÁVIERKA =================
+  {
+    id: 'sq-uz-1',
+    topic: 'uzavierka',
+    author: 'Lucia Ondrušová',
+    question: 'Uzávierkové práce sa skladajú z:',
+    options: [
+      'účtovnej analýzy',
+      'daňovej analýzy',
+      'finančnej analýzy',
+      'právnej analýzy'
+    ],
+    correct: [0, 1],
+    explanation: ''
+  },
+  {
+    id: 'sq-uz-2',
+    topic: 'uzavierka',
+    author: 'Orsolya Kováčová',
+    question: 'Ktoré 2 kalkulačné účty nesmú mať ku dňu, ku ktorému sa zostavuje ÚZ, KZ a na aké účty sa tieto zostatky preúčtujú?',
+    options: [
+      'Účty 111 a 131 - preúčtujú sa na účty 119 a 139',
+      'Účty 112 a 132 - preúčtujú sa na účty 501 a 504',
+      'Účty 314 a 324 - preúčtujú sa na účty 381 a 384',
+      'Účty 549 a 569 - preúčtujú sa na účty 335 a 648'
+    ],
+    correct: 0,
+    explanation: 'Kalkulačné účty 111 a 131 nesmú mať ku dňu zostavenie ÚZ KZ, preto sa ich zostatky preúčtujú na účty 119 a 139'
+  },
+  {
+    id: 'sq-uz-3',
+    topic: 'uzavierka',
+    author: 'Samuel Vančo',
+    question: 'Pokiaľ sa zistí účtovný zisk ako to zaúčtujem na konečnom účte súvahovom?',
+    options: [
+      'na ťarchu účtu 702',
+      'v prospech účtu 702',
+      'neúčtuje sa',
+      'zapisuje sa len do daňového priznania'
+    ],
+    correct: 1,
+    explanation: '§8 ods. 2 pís. f Opatrenia MF SR o postupoch účtovania'
+  },
+  {
+    id: 'sq-uz-4',
+    topic: 'uzavierka',
+    author: 'Márk Kozma',
+    question: 'Aké tri kritériá musia byť splnené na účtovanie časového rozlíšenia nákladov a výnosov ku dňu, ku ktorému sa zostavuje účtovná závierka, a ktorý účet sa použije pre náklad bežného obdobia, pri ktorom dôjde k výdavku až v budúcom účtovnom období?',
+    options: [
+      'Musí byť známy vecný obsah, suma a určené obdobie, ktorého sa týkajú; účtuje sa na účet 381 – Náklady budúcich období',
+      'Musí byť známy vecný obsah, suma a určené obdobie, ktorého sa týkajú; účtuje sa na účet 383 – Výdavky budúcich období',
+      'Musí byť známa len približná suma a neisté časové vymedzenie; účtuje sa na účet 383 – Výdavky budúcich období',
+      'Musí byť známy vecný obsah, suma a určené obdobie, ktorého sa týkajú; účtuje sa na účet 385 – Príjmy budúcich období'
+    ],
+    correct: 1,
+    explanation: 'Postupy účtovania, § 5'
+  },
+  {
+    id: 'sq-uz-5',
+    topic: 'uzavierka',
+    author: 'Ema Líšková',
+    question: 'Čo sa overuje a preukazuje inventarizáciou podľa zákona o účtovníctve?',
+    options: [
+      'Len správnosť výpočtu dane z príjmov',
+      'Vecná správnosť účtovníctva a reálnosť ocenenia majetku, záväzkov a vlastného imania',
+      'Len stav peňažných prostriedkov v pokladnici',
+      'Zhoda ročnej účtovnej závierky s Obchodným zákonníkom'
+    ],
+    correct: 1,
+    explanation: 'zákon č. 431/2002 Z. z. o účtovníctve, § 29 – § 30.'
+  },
+  {
+    id: 'sq-uz-6',
+    topic: 'uzavierka',
+    author: 'Šimon Schneider',
+    question: 'Čo sa overuje prostredníctvom denníkovej skúšky pri kontrole formálnej správnosti účtovníctva?',
+    options: [
+      'Súlad obsahu účtovných dokladov s jednotlivými účtovnými zápismi v účtovných knihách',
+      'Nadväznosť zostatkov a obratov analytických účtov na príslušný syntetický účet',
+      'Číselná zhoda medzi chronologickými zápismi v denníku a systematickými zápismi v hlavnej knihe',
+      'Správnosť zvolených súvzťažných účtov pri jednotlivých účtovných prípadoch'
+    ],
+    correct: 2,
+    explanation: ''
+  },
+  {
+    id: 'sq-uz-7',
+    topic: 'uzavierka',
+    author: 'Tomáš Horný',
+    question: 'Ako sa účtuje schodok peňažných prostriedkov v pokladnici?',
+    options: [
+      '335/211',
+      '211/668',
+      '568/211',
+      '549/112'
+    ],
+    correct: 0,
+    explanation: 'Opatrenie MF SR č. 23054/2002-92 § 11 ods. 1 písm. b)'
+  },
+  {
+    id: 'sq-uz-8',
+    topic: 'uzavierka',
+    author: 'Miroslava Harbutová',
+    question: 'Ktorá z nasledujúcich činností NEPATRÍ medzi tri základné fázy (etapy) účtovnej uzávierky, ktoré na seba časovo nadväzujú?',
+    options: [
+      'uzávierkové práce',
+      'otvorenie účtovných kníh',
+      'uzatvorenie účtovných kníh',
+      'zostavenie účtovnej závierky'
+    ],
+    correct: 1,
+    explanation: 'otvorenie účtovných kníh sa robí na začiatku účtovného obdobia, Zákon č. 431/2002 Z. z. o účtovníctve, § 16 (uzavretie účtovných kníh)'
+  },
+  {
+    id: 'sq-uz-9',
+    topic: 'uzavierka',
+    author: 'Tereza Melayová',
+    question: 'Kedy účtovná jednotka účtujúca v podvojnom účtovníctve uzatvára účtovné knihy pri riadnej účtovnej závierke?',
+    options: [
+      'K prvému dňu nasledujúceho účtovného obdobia.',
+      'K poslednému dňu účtovného obdobia.',
+      'Kedykoľvek počas účtovného obdobia podľa rozhodnutia účtovnej jednotky.',
+      'Až po schválení účtovnej závierky valným zhromaždením.'
+    ],
+    correct: 1,
+    explanation: 'Zákon č. 431/2002 Z. z. o účtovníctve, § 16 ods. 4 písm. b)'
+  },
+  {
+    id: 'sq-uz-10',
+    topic: 'uzavierka',
+    author: 'Vitalii Potoki',
+    question: 'Na ktorých z uvedených účtov preddavkov kurzové rozdiely nevznikajú',
+    options: [
+      'Na účte 314',
+      'Na účte 324',
+      'Na účte 475',
+      'Na každom z uvedených účtov'
+    ],
+    correct: 3,
+    explanation: 'Zákon č. 431/2002 Z. z. o účtovníctve'
+  },
+  {
+    id: 'sq-uz-11',
+    topic: 'uzavierka',
+    author: 'Tatiana Hološková',
+    question: 'Ako nazývame inventarizačný rozdiel pri peňažných prostriedkoch a ceninách, keď zistený skutočný stav je nižší ako stav v účtovníctve?',
+    options: [
+      'schodok',
+      'manko',
+      'prebytok',
+      'strata'
+    ],
+    correct: 0,
+    explanation: 'Zákon č. 431/2002 Z. z. o účtovníctve § 30 ods. 5 písm. a)'
+  },
+  {
+    id: 'sq-uz-12',
+    topic: 'uzavierka',
+    author: 'Eva Koňuchová',
+    question: 'Manko dlhodobého hmotného majetku odpisovaného sa účtuje:',
+    options: [
+      'na ťarchu účtu 549 a v prospech účtov účtovej skupiny 08x',
+      'na ťarchu účtov účtovej skupiny 08x a v prospech účtu 549',
+      'na ťarchu účtov účtovej skupiny 07x a v prospech účtu 549',
+      'na ťarchu účtu 549 a v prospech účtov účtovej skupiny 07x'
+    ],
+    correct: 0,
+    explanation: 'Opatrenie MF SR č. 23054/2002-92 § 36 ods. 4 písm. e) a § 68 ods. 8'
+  },
+
+  // ================= SÚBOR 7: ÚČTOVNÁ ZÁVIERKA =================
+  {
+    id: 'sq-za-1',
+    topic: 'zavierka',
+    author: 'Lucia Ondrušová',
+    question: 'Súčasti účtovnej závierky v sústave podvojného účtovníctva sú:',
+    options: [
+      'výkaz o príjmoch a výdavkoch',
+      'súvaha',
+      'výkaz o majetku a záväzkoch',
+      'výkaz ziskov a strát'
+    ],
+    correct: [1, 3],
+    explanation: '',
+    note: 'V sústave podvojného účtovníctva tvoria účtovnú závierku súvaha, výkaz ziskov a strát a poznámky (§ 17 ods. 4 ZoÚ).'
+  },
+  {
+    id: 'sq-za-2',
+    topic: 'zavierka',
+    author: 'Orsolya Kováčová',
+    question: 'Koľko rokov nasledujúcich po roku, ktorého sa týkajú, sa musia podľa zákona o účtovníctve uchovávať ÚZ a výročná správa?',
+    options: [
+      '5 rokov',
+      '7 rokov',
+      '10 rokov',
+      '15 rokov'
+    ],
+    correct: 2,
+    explanation: 'Podľa zákona o účtovníctve sa musia ÚZ a výročná správa uchovávať počas 10 rokov nasledujúcich po roku, ktorého sa týkajú'
+  },
+  {
+    id: 'sq-za-3',
+    topic: 'zavierka',
+    author: 'Samuel Vančo',
+    question: 'Musí mať účtovná jednotka riadnu individuálnu a mimoriadnu individuálnu účtovnú závierku overenú audítorom?',
+    options: [
+      'áno',
+      'nie',
+      'audítorom z finančnej správy',
+      'je to na rozhodnutí podniku'
+    ],
+    correct: 0,
+    explanation: '§19 ods. 1 Zákon o účtovníctve 431/2002 Z.z',
+    note: 'Pozor – povinnosť overenia audítorom podľa § 19 ods. 1 ZoÚ sa vzťahuje len na ÚJ, ktoré spĺňajú zákonné kritériá (veľkostné podmienky alebo osobitný predpis).'
+  },
+  {
+    id: 'sq-za-4',
+    topic: 'zavierka',
+    author: 'Márk Kozma',
+    question: 'Ktoré z nasledujúcich tvrdení správne vystihuje obsahovú náplň poznámok k účtovnej závierke podľa Zákona o účtovníctve?',
+    options: [
+      'V poznámkach sa uvádzajú výlučne číselné údaje zo súvahy a výkazu ziskov a strát zaokrúhlené na tisíce eur, pričom účtovná jednotka musí uviesť aj tie časti, pre ktoré nemá obsahovú náplň.',
+      'V poznámkach sa uvádzajú informácie vysvetľujúce a dopĺňajúce údaje v súvahe a vo výkaze ziskov a strát, informácie o použitých účtovných zásadách a metódach, prípadne ďalšie výkazy, ako aj skutočnosti nevykázané v ostatných súčastiach účtovnej závierky, ktorých dôsledky významne menia pohľad na finančnú situáciu účtovnej jednotky.',
+      'V poznámkach sa uvádzajú len skutočnosti, o ktorých sa účtovná jednotka dozvedela až po dni zostavenia účtovnej závierky, a prehľad peňažných tokov zostavený výhradne priamou metódou.',
+      'Poznámky v sústave podvojného účtovníctva nahrádzajú výkaz ziskov a strát a sumy sa v nich vykazujú len v cudzej mene.'
+    ],
+    correct: 1,
+    explanation: 'Zákon o účtovníctve – § 18 ods. 5'
+  },
+  {
+    id: 'sq-za-5',
+    topic: 'zavierka',
+    author: 'Ema Líšková',
+    question: 'Čo je cieľom účtovnej závierky?',
+    options: [
+      'Vypočítať a zaplatiť daň z príjmov',
+      'Poskytovať informácie o finančnej situácii, výnosnosti a zmenách vo finančnej situácii účtovnej jednotky, užitočné pre širokú skupinu používateľov pri ekonomickom rozhodovaní',
+      'Zistiť skutočný stav majetku fyzickým spočítaním',
+      'Preveriť len správnosť účtovných zápisov'
+    ],
+    correct: 1,
+    explanation: ''
+  },
+  {
+    id: 'sq-za-6',
+    topic: 'zavierka',
+    author: 'Šimon Schneider',
+    question: 'Ako sa v súvahe ku dňu, ku ktorému sa zostavuje účtovná závierka, vykazuje účet 261 – Peniaze na ceste?',
+    options: [
+      'Pri kladnom zostatku na strane aktív a pri zápornom zostatku na strane pasív ako krátkodobý záväzok',
+      'Vždy na strane pasív ako položka znižujúca bežné bankové úvery',
+      'Bez ohľadu na charakter zostatku vždy na strane aktív ako súčasť položky Účty v bankách, kde sa pripočíta alebo odpočíta',
+      'Účet 261 nesmie mať ku dňu zostavenia účtovnej závierky konečný zostatok, preto sa v súvahe nevykazuje'
+    ],
+    correct: 2,
+    explanation: ''
+  },
+  {
+    id: 'sq-za-7',
+    topic: 'zavierka',
+    author: 'Tomáš Horný',
+    question: 'Ako sa člení účtovná závierka z hľadiska času?',
+    options: [
+      'riadna, mimoriadna a priebežná',
+      'individuálna a konsolidovaná',
+      'externá a interná',
+      'primárna, sekundárna a terciárna'
+    ],
+    correct: 0,
+    explanation: 'zákon č. 431/2002 Z. z. o účtovníctve, § 17 ods. 5 až 7'
+  },
+  {
+    id: 'sq-za-8',
+    topic: 'zavierka',
+    author: 'Miroslava Harbutová',
+    question: 'Ktorá z nasledujúcich súčastí NEPATRÍ do účtovnej závierky v sústave podvojného účtovníctva?',
+    options: [
+      'súvaha',
+      'výkaz ziskov a strát',
+      'výkaz o príjmoch a výdavkoch',
+      'poznámky'
+    ],
+    correct: 2,
+    explanation: 'výkaz o príjmoch a výdavkoch je súčasťou účtovnej závierky v sústave jednoduchého účtovníctva;'
+  },
+  {
+    id: 'sq-za-9',
+    topic: 'zavierka',
+    author: 'Tereza Melayová',
+    question: 'Ako sa uvádzajú číselné údaje v súvahe individuálnej účtovnej závierky mikro účtovnej jednotky, ktorá účtuje v sústave podvojného účtovníctva?',
+    options: [
+      'V eurách a centoch bez zaokrúhľovania.',
+      'V celých eurách.',
+      'V tisícoch eur.',
+      'Sumy sa zaokrúhľujú matematicky na dve desatinné miesta.'
+    ],
+    correct: 1,
+    explanation: 'Opatrenie Ministerstva financií SR č. MF/15464/2013-74, ktorým sa ustanovujú podrobnosti o individuálnej účtovnej závierke pre mikro účtovné jednotky - § 2 ods. 6'
+  },
+  {
+    id: 'sq-za-10',
+    topic: 'zavierka',
+    author: 'Tatiana Hološková',
+    question: 'Podľa ktorých troch kritérií sa účtovná jednotka zatrieďuje do veľkostnej skupiny (mikro, malá, veľká)?',
+    options: [
+      'základné imanie, počet pobočiek, zisk po zdanení',
+      'suma aktív, suma záväzkov, daň z príjmov',
+      'celková suma majetku, čistý obrat, priemerný prepočítaný počet zamestnancov',
+      'vlastné imanie, peňažné toky, dĺžka pôsobenia na trhu'
+    ],
+    correct: 2,
+    explanation: 'Zákon č. 431/2002 Z. z. o účtovníctve, § 2 ods. 5,6,7'
+  },
+  {
+    id: 'sq-za-11',
+    topic: 'zavierka',
+    author: 'Eva Koňuchová',
+    question: 'Účtovná závierka v sústave jednoduchého účtovníctva okrem všeobecných náležitostí obsahuje tieto povinné súčasti:',
+    options: [
+      'výkaz o príjmoch a výdavkoch, výkaz o majetku a záväzkoch',
+      'súvahu, výkaz ziskov a strát',
+      'výkaz o príjmoch a výdavkoch, hlavnú knihu',
+      'výkaz o majetku a záväzkoch, výročnú správu'
+    ],
+    correct: 0,
+    explanation: 'Zákon č. 431/2002 Z. z. o účtovníctve, § 17 ods. 3'
   }
 ];

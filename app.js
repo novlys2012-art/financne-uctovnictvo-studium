@@ -30,7 +30,10 @@
     op: 'Opravné položky',
     rezervy: 'Rezervy, dotácie a ČR',
     cp: 'Cenné papiere a podiely',
-    prenajom: 'Finančný prenájom a platby'
+    prenajom: 'Finančný prenájom a platby',
+    druzstvo: 'Družstvo',
+    uzavierka: 'Účtovná uzávierka',
+    zavierka: 'Účtovná závierka'
   };
 
   var DEFAULT_STATE = {
@@ -162,10 +165,27 @@
         if (isPlainObj(rawSess.answers)) {
           Object.keys(rawSess.answers).forEach(function (qId) {
             if (!isSafeKey(qId)) return;
-            var idx = Number(rawSess.answers[qId]);
-            if (isFinite(idx) && idx >= 0 && Math.floor(idx) === idx) {
-              cleanAnswers[qId] = idx;
-              answerCount++;
+            var rawVal = rawSess.answers[qId];
+            if (Array.isArray(rawVal)) {
+              var seenIdx = {};
+              var cleanList = [];
+              for (var ai = 0; ai < rawVal.length; ai++) {
+                var n = Number(rawVal[ai]);
+                if (isFinite(n) && n >= 0 && Math.floor(n) === n && !seenIdx[n]) {
+                  seenIdx[n] = true;
+                  cleanList.push(n);
+                }
+              }
+              if (cleanList.length > 0) {
+                cleanAnswers[qId] = cleanList;
+                answerCount++;
+              }
+            } else {
+              var idx = Number(rawVal);
+              if (isFinite(idx) && idx >= 0 && Math.floor(idx) === idx) {
+                cleanAnswers[qId] = idx;
+                answerCount++;
+              }
             }
           });
         }
@@ -1008,20 +1028,26 @@
   }
 
   function prepareQuizOptions(q) {
+    var isMulti = Array.isArray(q.correct);
     var entries = q.options.map(function (opt, oIdx) {
-      return { text: opt, origIdx: oIdx, isCorrect: oIdx === q.correct };
+      return {
+        text: opt,
+        origIdx: oIdx,
+        isCorrect: isMulti ? q.correct.indexOf(oIdx) !== -1 : oIdx === q.correct
+      };
     });
     if (!q.author) {
       entries = shuffleArray(entries);
     }
-    var correctIdx = 0;
+    var correctIndices = [];
     for (var i = 0; i < entries.length; i++) {
-      if (entries[i].isCorrect) {
-        correctIdx = i;
-        break;
-      }
+      if (entries[i].isCorrect) correctIndices.push(i);
     }
-    return { options: entries, correct: correctIdx };
+    return {
+      options: entries,
+      correct: isMulti ? correctIndices : (correctIndices.length ? correctIndices[0] : 0),
+      isMulti: isMulti
+    };
   }
 
   function renderQuizSection(questions, opts) {
@@ -1042,18 +1068,26 @@
       var noteHtml = q.note
         ? '<div class="quiz-note"><strong>Poznámka:</strong> ' + esc(q.note) + '</div>'
         : '';
+      var multiHint = prep.isMulti
+        ? '<div class="quiz-multi-hint">Viac správnych odpovedí – označte všetky správne možnosti a kliknite na Skontrolovať.</div>'
+        : '';
+      var multiActions = prep.isMulti
+        ? '<div class="quiz-multi-actions"><button type="button" class="btn btn-sm btn-primary" data-multi-submit disabled>Skontrolovať odpoveď</button></div>'
+        : '';
       return (
-        '<div class="quiz-card" data-q-id="' + esc(q.id) + '" data-correct="' + prep.correct + '" data-module-id="' + esc(q.moduleId || q.topic || '') + '">' +
+        '<div class="quiz-card" data-q-id="' + esc(q.id) + '" data-correct="' + (prep.isMulti ? prep.correct.join(',') : prep.correct) + '"' + (prep.isMulti ? ' data-multi="1"' : '') + ' data-module-id="' + esc(q.moduleId || q.topic || '') + '">' +
           '<div class="quiz-meta">' +
             '<span>' + metaLeft + '</span>' +
             '<span class="pill">' + esc(pillText) + '</span>' +
           '</div>' +
           '<div class="quiz-question">' + esc(q.question) + '</div>' +
+          multiHint +
           '<div class="quiz-options">' +
             prep.options.map(function (opt, oIdx) {
               return '<button type="button" class="quiz-opt" data-opt-idx="' + oIdx + '" data-orig-idx="' + opt.origIdx + '">' + String.fromCharCode(65 + oIdx) + ') ' + esc(opt.text) + '</button>';
             }).join('') +
           '</div>' +
+          multiActions +
           '<div class="quiz-explain hidden"><strong>' + expTitle + '</strong> ' + expBody + noteHtml + '</div>' +
         '</div>'
       );
@@ -1104,6 +1138,40 @@
       if (expEl) expEl.classList.remove('hidden');
     }
 
+    function applyMultiChoice(card, chosenDisplayIdxs) {
+      var correctIdxs = card.getAttribute('data-correct').split(',').map(Number);
+      var opts = card.querySelectorAll('.quiz-opt');
+      var submitBtn = card.querySelector('[data-multi-submit]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('hidden');
+      }
+
+      for (var i = 0; i < opts.length; i++) {
+        opts[i].disabled = true;
+        opts[i].classList.remove('opt-selected');
+        if (correctIdxs.indexOf(i) !== -1) {
+          opts[i].classList.add('opt-correct');
+        } else if (chosenDisplayIdxs.indexOf(i) !== -1) {
+          opts[i].classList.add('opt-wrong');
+        }
+      }
+
+      var isExact = chosenDisplayIdxs.length === correctIdxs.length;
+      if (isExact) {
+        for (var j = 0; j < chosenDisplayIdxs.length; j++) {
+          if (correctIdxs.indexOf(chosenDisplayIdxs[j]) === -1) {
+            isExact = false;
+            break;
+          }
+        }
+      }
+      if (isExact) correctCount++;
+      answered++;
+      var expEl = card.querySelector('.quiz-explain');
+      if (expEl) expEl.classList.remove('hidden');
+    }
+
     function updateScoreUI(isRestore) {
       var scoreEl = box.querySelector('[data-quiz-score]');
       scoreEl.textContent = 'Zodpovedané: ' + answered + ' / ' + cards.length + ' · Správne: ' + correctCount;
@@ -1129,8 +1197,17 @@
         var qId = cards[c].getAttribute('data-q-id');
         if (!Object.prototype.hasOwnProperty.call(qOpts.savedAnswers, qId)) continue;
         var savedOrig = qOpts.savedAnswers[qId];
-        var savedBtn = cards[c].querySelector('.quiz-opt[data-orig-idx="' + savedOrig + '"]');
-        if (savedBtn && !savedBtn.disabled) applyChoice(cards[c], savedBtn);
+        if (cards[c].getAttribute('data-multi') === '1' && Array.isArray(savedOrig)) {
+          var displayIdxs = [];
+          for (var si = 0; si < savedOrig.length; si++) {
+            var sBtn = cards[c].querySelector('.quiz-opt[data-orig-idx="' + savedOrig[si] + '"]');
+            if (sBtn && !sBtn.disabled) displayIdxs.push(Number(sBtn.getAttribute('data-opt-idx')));
+          }
+          if (displayIdxs.length > 0) applyMultiChoice(cards[c], displayIdxs);
+        } else {
+          var savedBtn = cards[c].querySelector('.quiz-opt[data-orig-idx="' + savedOrig + '"]');
+          if (savedBtn && !savedBtn.disabled) applyChoice(cards[c], savedBtn);
+        }
       }
       if (answered > 0) updateScoreUI(true);
     }
@@ -1140,9 +1217,36 @@
         onComplete(null, true);
         return;
       }
+      var multiSubmit = e.target.closest('[data-multi-submit]');
+      if (multiSubmit && !multiSubmit.disabled) {
+        var mCard = multiSubmit.closest('.quiz-card');
+        var selectedBtns = mCard.querySelectorAll('.quiz-opt.opt-selected');
+        if (!selectedBtns.length) return;
+        var mDisplayIdxs = [];
+        var mOrigIdxs = [];
+        for (var k = 0; k < selectedBtns.length; k++) {
+          mDisplayIdxs.push(Number(selectedBtns[k].getAttribute('data-opt-idx')));
+          mOrigIdxs.push(Number(selectedBtns[k].getAttribute('data-orig-idx')));
+        }
+        applyMultiChoice(mCard, mDisplayIdxs);
+        if (typeof qOpts.onAnswer === 'function') {
+          qOpts.onAnswer(mCard.getAttribute('data-q-id'), mOrigIdxs);
+        }
+        updateScoreUI(false);
+        return;
+      }
       var btn = e.target.closest('.quiz-opt');
       if (!btn || btn.disabled) return;
       var card = btn.closest('.quiz-card');
+      if (card.getAttribute('data-multi') === '1') {
+        var isSel = btn.classList.toggle('opt-selected');
+        btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        var submitBtn = card.querySelector('[data-multi-submit]');
+        if (submitBtn) {
+          submitBtn.disabled = card.querySelectorAll('.quiz-opt.opt-selected').length === 0;
+        }
+        return;
+      }
       applyChoice(card, btn);
       if (typeof qOpts.onAnswer === 'function') {
         qOpts.onAnswer(card.getAttribute('data-q-id'), Number(btn.getAttribute('data-orig-idx')));
@@ -1915,7 +2019,7 @@
     var topicCounts = {};
     allSq.forEach(function (q) { topicCounts[q.topic] = (topicCounts[q.topic] || 0) + 1; });
 
-    var topicOrder = ['op', 'rezervy', 'cp', 'prenajom', 'vseobecne'];
+    var topicOrder = ['op', 'rezervy', 'cp', 'prenajom', 'druzstvo', 'uzavierka', 'zavierka', 'vseobecne'];
     var topicOpts = '<option value="all">Všetky okruhy (' + allSq.length + ')</option>' +
       topicOrder.map(function (t) {
         return '<option value="' + t + '"' + (studentQuizState.topic === t ? ' selected' : '') + '>' +
@@ -1926,7 +2030,7 @@
       '<div class="page-header">' +
         '<div>' +
           '<h2 class="page-title">Študentské otázky (' + allSq.length + ')</h2>' +
-          '<p class="page-subtitle">Otázky vytvorené študentmi zo 4 okruhov: Opravné položky, Rezervy a ČR, Cenné papiere a Finančný prenájom.</p>' +
+          '<p class="page-subtitle">Otázky vytvorené študentmi zo 7 okruhov: Opravné položky, Rezervy a ČR, Cenné papiere, Finančný prenájom, Družstvo, Účtovná uzávierka a Účtovná závierka.</p>' +
         '</div>' +
       '</div>' +
       '<div class="toolbar">' +
@@ -2440,13 +2544,25 @@
       if ((qByMod[m] || 0) < 8) errors.push('Module ' + m + ' has fewer than 8 quiz questions');
     }
 
-    if (studentQuizzes.length !== 228) {
-      errors.push('Expected 228 student quiz questions, got ' + studentQuizzes.length);
+    if (studentQuizzes.length !== 265) {
+      errors.push('Expected 265 student quiz questions, got ' + studentQuizzes.length);
     } else {
+      var seenSqIds = {};
       studentQuizzes.forEach(function (sq) {
-        if (!sq.id || !sq.topic || !sq.author || !sq.question || !Array.isArray(sq.options) || sq.options.length < 3 || sq.correct < 0 || sq.correct >= sq.options.length) {
+        var validCorrect = false;
+        if (sq && Array.isArray(sq.options) && sq.options.length >= 3) {
+          if (Array.isArray(sq.correct)) {
+            validCorrect = sq.correct.length > 0 && sq.correct.every(function (ci) {
+              return typeof ci === 'number' && Math.floor(ci) === ci && ci >= 0 && ci < sq.options.length;
+            });
+          } else if (typeof sq.correct === 'number') {
+            validCorrect = Math.floor(sq.correct) === sq.correct && sq.correct >= 0 && sq.correct < sq.options.length;
+          }
+        }
+        if (!sq || !sq.id || seenSqIds[sq.id] || !sq.topic || !STUDENT_TOPIC_LABELS[sq.topic] || !sq.author || !sq.question || !validCorrect) {
           errors.push('Invalid student quiz question ' + (sq && sq.id));
         }
+        if (sq && sq.id) seenSqIds[sq.id] = true;
       });
     }
 
