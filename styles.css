@@ -926,6 +926,22 @@ tr.row-total td {
   margin-bottom: 0.85rem;
 }
 
+.exercise-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.practice-test-header {
+  margin-bottom: 1.5rem;
+}
+
+.practice-test-final {
+  margin-top: 1.5rem;
+}
+
 .exercise-desc {
   margin: 0;
   color: var(--muted);
