@@ -45,6 +45,7 @@
     studentQuizBest: null,
     knownCards: [],
     theme: 'light',
+    showTrainerAmounts: false,
     trainerDrafts: {},
     quizProgress: {}
   };
@@ -132,6 +133,7 @@
     }
 
     base.theme = parsed.theme === 'dark' ? 'dark' : 'light';
+    base.showTrainerAmounts = Boolean(parsed.showTrainerAmounts);
 
     if (isPlainObj(parsed.trainerDrafts)) {
       Object.keys(parsed.trainerDrafts).forEach(function (tId) {
@@ -294,7 +296,7 @@
     if (parsed.app === 'fu_studium' && isPlainObj(parsed.state)) {
       candidate = parsed.state;
     } else {
-      var knownKeys = ['completedModules', 'quizBestScores', 'examBestScore', 'practiceTestBest', 'practiceTestSession', 'studentQuizBest', 'knownCards', 'trainerDrafts', 'quizProgress'];
+      var knownKeys = ['completedModules', 'quizBestScores', 'examBestScore', 'practiceTestBest', 'practiceTestSession', 'studentQuizBest', 'knownCards', 'showTrainerAmounts', 'trainerDrafts', 'quizProgress'];
       for (var i = 0; i < knownKeys.length; i++) {
         if (Object.prototype.hasOwnProperty.call(parsed, knownKeys[i])) {
           candidate = parsed;
@@ -650,6 +652,7 @@
   function renderTrainerHTML(ex, showCaseCol, opts) {
     var tOpts = opts || {};
     var trainerId = tOpts.trainerId || ex.id;
+    var showAmounts = tOpts.showAmounts !== undefined ? Boolean(tOpts.showAmounts) : Boolean(state.showTrainerAmounts);
     var badgeHtml = tOpts.badge
       ? '<div class="exercise-meta"><span class="pill pill-primary">' + esc(tOpts.badge) + '</span></div>'
       : '';
@@ -658,9 +661,14 @@
         ? '<span class="mono">' + esc(r.caseNo) + '</span> ' + esc(r.doc)
         : esc(r.doc);
       var noAmountNeeded = r.amount === '' || r.amount === null || r.amount === '—' || r.amount === '-';
-      var amountCell = noAmountNeeded
-        ? '<span class="text-muted mono">—</span>'
-        : '<input class="train-input amount-input" type="text" data-field="amount" data-expected="' + esc(r.amount) + '" placeholder="Suma €" aria-label="Suma">';
+      var amountCell;
+      if (noAmountNeeded) {
+        amountCell = '<span class="text-muted mono">—</span>';
+      } else if (showAmounts) {
+        amountCell = '<span class="mono trainer-amount-shown">' + fmtRawAmount(r.amount) + '</span>';
+      } else {
+        amountCell = '<input class="train-input amount-input" type="text" data-field="amount" data-expected="' + esc(r.amount) + '" placeholder="Suma €" aria-label="Suma">';
+      }
 
       return (
         '<tr class="trainer-row" data-row-idx="' + idx + '">' +
@@ -670,7 +678,7 @@
             (r.hint ? '<div class="hint-box hidden" data-hint><strong>Postup:</strong> ' + esc(r.hint) + '</div>' : '') +
             '<div class="feedback-line hidden" data-row-feedback></div>' +
           '</td>' +
-          '<td>' + amountCell + '</td>' +
+          '<td class="text-right">' + amountCell + '</td>' +
           '<td><input class="train-input" type="text" data-field="md" data-expected="' + esc(r.md) + '" placeholder="MD" aria-label="Má dať"></td>' +
           '<td><input class="train-input" type="text" data-field="d" data-expected="' + esc(r.d) + '" placeholder="D" aria-label="Dal"></td>' +
           '<td>' +
@@ -710,11 +718,17 @@
     if (!trainerId || !row) return;
     var rKey = row.getAttribute('data-row-idx');
     if (rKey == null) return;
+    var prev = state.trainerDrafts[trainerId] && state.trainerDrafts[trainerId][rKey];
     var entry = {};
+    var hasAmountInput = false;
     var inputs = row.querySelectorAll('.train-input');
     for (var i = 0; i < inputs.length; i++) {
       var field = inputs[i].getAttribute('data-field');
+      if (field === 'amount') hasAmountInput = true;
       if (inputs[i].value !== '') entry[field] = inputs[i].value;
+    }
+    if (!hasAmountInput && prev && typeof prev.amount === 'string' && prev.amount !== '') {
+      entry.amount = prev.amount;
     }
     if (status === 'checked' || status === 'revealed') entry.status = status;
 
@@ -1331,7 +1345,16 @@
         : '';
       bodyHtml = objHtml + mod.sections.map(renderSection).join('');
     } else if (tab === 'training') {
-      bodyHtml = '<p class="trainer-intro">Zadajte <strong>Sumu</strong>, <strong>MD</strong> a <strong>D</strong>, potom kliknite na <em>Skontrolovať</em> alebo odkrývajte po riadkoch.</p>' +
+      var modIntro = state.showTrainerAmounts
+        ? 'Sumy sú zobrazené – zadajte len <strong>MD</strong> a <strong>D</strong>, potom kliknite na <em>Skontrolovať</em> alebo odkrývajte po riadkoch.'
+        : 'Zadajte <strong>Sumu</strong>, <strong>MD</strong> a <strong>D</strong>, potom kliknite na <em>Skontrolovať</em> alebo odkrývajte po riadkoch.';
+      bodyHtml =
+        '<div class="trainer-toolbar">' +
+          '<p class="trainer-intro">' + modIntro + '</p>' +
+          '<label class="checkbox-control">' +
+            '<input type="checkbox" id="trainer-show-amounts"' + (state.showTrainerAmounts ? ' checked' : '') + '> Zobraziť sumy (len MD/D)' +
+          '</label>' +
+        '</div>' +
         mod.exercises.map(function (ex) { return renderTrainerHTML(ex, false); }).join('');
     } else if (tab === 'quiz') {
       bodyHtml = renderQuizSection(modQuestions, { title: 'Kvíz k téme: ' + mod.shortTitle });
@@ -1358,7 +1381,17 @@
     );
 
     bindCommonModuleEvents(main, mod.id, function () { renderStandardModule(main, mod); });
-    if (tab === 'training') bindTrainers(main);
+    if (tab === 'training') {
+      bindTrainers(main);
+      var modAmtToggle = document.getElementById('trainer-show-amounts');
+      if (modAmtToggle) {
+        modAmtToggle.addEventListener('change', function () {
+          state.showTrainerAmounts = this.checked;
+          saveState();
+          renderStandardModule(main, mod);
+        });
+      }
+    }
     if (tab === 'quiz') {
       var modQuizKey = 'module-' + mod.id;
       bindQuiz(main, function (res, isReset) {
@@ -1413,10 +1446,21 @@
       var trainerObj = {
         id: 'af-journal',
         title: 'Účtovný denník AGROFARMA, s. r. o. (22 prípadov)',
-        description: 'Účtovanie zásob spôsobom A, sadzba DPH 23 %. Doplňte sumy, MD a D alebo si riadky postupne odkrývajte.',
+        description: state.showTrainerAmounts
+          ? 'Účtovanie zásob spôsobom A, sadzba DPH 23 %. Sumy sú zobrazené – doplňte MD a D alebo si riadky postupne odkrývajte.'
+          : 'Účtovanie zásob spôsobom A, sadzba DPH 23 %. Doplňte sumy, MD a D alebo si riadky postupne odkrývajte.',
         rows: af.journalEntries
       };
-      bodyHtml = renderTrainerHTML(trainerObj, true);
+      bodyHtml =
+        '<div class="trainer-toolbar">' +
+          '<p class="trainer-intro">' + (state.showTrainerAmounts
+            ? 'Sumy sú zobrazené – precvičujete len predkontácie <strong>MD</strong> a <strong>D</strong>.'
+            : 'Zadajte <strong>Sumu</strong>, <strong>MD</strong> a <strong>D</strong> alebo prepnite zobrazenie súm.') + '</p>' +
+          '<label class="checkbox-control">' +
+            '<input type="checkbox" id="trainer-show-amounts"' + (state.showTrainerAmounts ? ' checked' : '') + '> Zobraziť sumy (len MD/D)' +
+          '</label>' +
+        '</div>' +
+        renderTrainerHTML(trainerObj, true);
     } else if (tab === 'is710') {
       var is = af.incomeStatement710;
       bodyHtml =
@@ -1487,7 +1531,17 @@
     );
 
     bindCommonModuleEvents(main, 9, function () { renderAgrofarmaModule(main); });
-    if (tab === 'journal') bindTrainers(main);
+    if (tab === 'journal') {
+      bindTrainers(main);
+      var afAmtToggle = document.getElementById('trainer-show-amounts');
+      if (afAmtToggle) {
+        afAmtToggle.addEventListener('change', function () {
+          state.showTrainerAmounts = this.checked;
+          saveState();
+          renderAgrofarmaModule(main);
+        });
+      }
+    }
     if (tab === 'quiz') {
       bindQuiz(main, function (res, isReset) {
         if (isReset) {
@@ -1792,6 +1846,9 @@
         '<label class="checkbox-control">' +
           '<input type="checkbox" id="pt-hide-module"' + (practiceTestState.hideModule ? ' checked' : '') + '> Skryť názvy tém' +
         '</label>' +
+        '<label class="checkbox-control">' +
+          '<input type="checkbox" id="pt-show-amounts"' + (state.showTrainerAmounts ? ' checked' : '') + '> Zobraziť sumy (len MD/D)' +
+        '</label>' +
         '<button type="button" id="pt-new-btn" class="btn btn-primary">Vygenerovať nový test</button>' +
       '</div>' +
       '<div class="quiz-header practice-test-header">' +
@@ -1808,7 +1865,9 @@
         '</div>' +
         '<div class="quiz-progress-track" aria-hidden="true"><div class="quiz-progress-fill" data-pt-bar style="width: 0%;"></div></div>' +
       '</div>' +
-      '<p class="trainer-intro">Zadajte <strong>Sumu</strong>, <strong>MD</strong> a <strong>D</strong>. Kontrolovať môžete po jednotlivých riadkoch (kláves <kbd>Enter</kbd>), po príkladoch alebo celý test naraz.</p>' +
+      '<p class="trainer-intro">' + (state.showTrainerAmounts
+        ? 'Sumy sú zobrazené – zadajte len <strong>MD</strong> a <strong>D</strong>. Kontrolovať môžete po jednotlivých riadkoch (kláves <kbd>Enter</kbd>), po príkladoch alebo celý test naraz.'
+        : 'Zadajte <strong>Sumu</strong>, <strong>MD</strong> a <strong>D</strong>. Kontrolovať môžete po jednotlivých riadkoch (kláves <kbd>Enter</kbd>), po príkladoch alebo celý test naraz.') + '</p>' +
       '<div id="practice-test-body">' + trainersHtml + '</div>' +
       '<div class="hidden practice-test-final" data-pt-final></div>'
     );
@@ -1944,6 +2003,12 @@
     document.getElementById('pt-hide-module').addEventListener('change', function () {
       practiceTestState.hideModule = this.checked;
       savePracticeTestSession(false);
+      renderPracticeTestView(main);
+    });
+
+    document.getElementById('pt-show-amounts').addEventListener('change', function () {
+      state.showTrainerAmounts = this.checked;
+      saveState();
       renderPracticeTestView(main);
     });
 
@@ -2454,6 +2519,7 @@
       studentQuizBest: null,
       knownCards: ['fc-1', 'fc-1'],
       theme: 'dark',
+      showTrainerAmounts: true,
       trainerDrafts: { 'af-journal': { '0': { amount: '100', md: '221', status: 'checked' } }, 'pt:m1-ex1': { '0': { amount: '115000', md: '315', d: '641', status: 'checked' } } },
       quizProgress: { 'module-1': { answers: { q1: 2 } }, emptySess: { answers: {} } }
     });
@@ -2464,6 +2530,7 @@
       !rt.state.quizBestScores['1'] || rt.state.quizBestScores.bad ||
       !rt.state.practiceTestBest || rt.state.practiceTestBest.best !== 38 ||
       !rt.state.practiceTestSession || rt.state.practiceTestSession.exerciseIds.length !== 2 || !rt.state.practiceTestSession.hideModule ||
+      rt.state.showTrainerAmounts !== true ||
       rt.state.knownCards.length !== 1 ||
       !rt.state.trainerDrafts['af-journal'] || rt.state.trainerDrafts['af-journal']['0'].md !== '221' ||
       !rt.state.trainerDrafts['pt:m1-ex1'] || rt.state.trainerDrafts['pt:m1-ex1']['0'].d !== '641' ||
